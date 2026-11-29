@@ -74,15 +74,20 @@ export function LinkWizard({
   const [newUrl, setNewUrl] = useState<string | null>(null);
   const { seenAt } = saved;
   // A remembered step can be out of date (the link was turned off, or the result is gone): fall back.
+  // While waiting, a login Dink reported since then moves the guide on to show what happened.
   const step: Step =
     saved.step === "result" && !attempt
       ? "intro"
       : (saved.step === "paste" || saved.step === "login") && !hasLink
         ? "create"
-        : saved.step;
+        : saved.step === "login" && attempt && attempt.at !== seenAt
+          ? "result"
+          : saved.step;
 
   useEffect(() => {
     const restored = load();
+    // localStorage is only readable after hydration, so the saved step is restored once on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (restored) setSaved(restored);
   }, []);
 
@@ -97,11 +102,6 @@ export function LinkWizard({
   }, []);
 
   const startWaiting = () => go("login", attempt?.at ?? null);
-
-  // Dink reported a login while we were waiting: show what happened.
-  useEffect(() => {
-    if (step === "login" && attempt && attempt.at !== seenAt) go("result", attempt.at);
-  }, [step, attempt, seenAt, go]);
 
   const onCreated = useCallback((url: string) => setNewUrl(url), []);
 

@@ -7,7 +7,7 @@ import { type NextRequest, NextResponse } from "next/server";
  */
 const SESSION_COOKIES = ["authjs.session-token", "__Secure-authjs.session-token"];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const signedIn = request.cookies.getAll().some((c) => SESSION_COOKIES.some((name) => c.name.startsWith(name)));
   if (signedIn) return NextResponse.next();
 

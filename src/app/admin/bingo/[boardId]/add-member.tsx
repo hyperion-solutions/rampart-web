@@ -12,12 +12,11 @@ export function AddMember({ boardId, teamId, teamName }: { boardId: string; team
   const [results, setResults] = useState<Player[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Results of an older, longer query stay in state; only show them while the query is long enough.
+  const shown = query.trim().length >= 2 ? results : [];
 
   useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([]);
-      return;
-    }
+    if (query.trim().length < 2) return;
     let cancelled = false;
     const timer = setTimeout(async () => {
       const found = await searchPlayersAction(query);
@@ -51,9 +50,9 @@ export function AddMember({ boardId, teamId, teamName }: { boardId: string; team
         placeholder={`Add to ${teamName}: Discord name or RSN`}
         className="block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none placeholder:text-steel/60 focus:border-rune"
       />
-      {results.length > 0 && (
+      {shown.length > 0 && (
         <ul className="pixel-box max-h-56 overflow-y-auto">
-          {results.map((p) => (
+          {shown.map((p) => (
             <li key={p.userId}>
               <button
                 type="button"
