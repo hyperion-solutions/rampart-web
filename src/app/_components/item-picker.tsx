@@ -31,13 +31,12 @@ export function ItemPicker({
   const [results, setResults] = useState<PickedItem[]>([]);
   const [loading, setLoading] = useState(false);
   const listId = useId();
+  // Results of an older, longer query stay in state; only show them while the query is long enough.
+  const shown = query.trim().length >= 2 ? results : [];
 
   useEffect(() => {
     const q = query.trim();
-    if (q.length < 2) {
-      setResults([]);
-      return;
-    }
+    if (q.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       setLoading(true);
@@ -99,9 +98,9 @@ export function ItemPicker({
         {loading && <span className="absolute top-3 right-3 font-pixel text-pixel text-steel">...</span>}
       </div>
 
-      {results.length > 0 && (
+      {shown.length > 0 && (
         <ul id={listId} className="pixel-box max-h-72 overflow-y-auto">
-          {results.map((item) => (
+          {shown.map((item) => (
             <li key={item.id}>
               <button
                 type="button"
