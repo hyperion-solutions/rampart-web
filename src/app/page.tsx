@@ -63,7 +63,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-24">
-      <section className="relative isolate pt-4 text-center">
+      <section className="relative pt-4 text-center">
         <StormBackdrop />
         <div className="storm mx-auto max-w-[560px]">
           <Image
@@ -95,7 +95,7 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <SectionHeading eyebrow="The clan" title="Who we are" />
+        <SectionHeading title="Who we are" />
         <div className="grid gap-4 md:grid-cols-3">
           {pillars.map((p) => (
             <article key={p.title} className="pixel-box p-5">
@@ -107,7 +107,7 @@ export default async function HomePage() {
       </section>
 
       <section id="join" className="scroll-mt-24">
-        <SectionHeading eyebrow="New here?" title="How to join" />
+        <SectionHeading title="How to join" />
         <ol className="grid gap-4 md:grid-cols-3">
           {joinSteps.map((step, i) => (
             <li key={step.title} className="pixel-box flex gap-4 p-5">
@@ -125,7 +125,7 @@ export default async function HomePage() {
       </section>
 
       <section id="gains" className="scroll-mt-24">
-        <SectionHeading eyebrow="Last 7 days" title="Top XP this week" />
+        <SectionHeading title="Top XP this week" note="XP gained in the last 7 days." />
         {gainers.length === 0 ? (
           <p className="pixel-box p-5 text-steel">
             No gains tracked yet. Update members on Wise Old Man to see them here.
@@ -136,7 +136,7 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <SectionHeading eyebrow="Members" title="On the site" />
+        <SectionHeading title="For members" note="Sign in with Discord to use these." />
         <div className="grid gap-4 md:grid-cols-3">
           {onTheSite.map((f) => (
             <article key={f.title} className="pixel-box relative flex flex-col p-5">

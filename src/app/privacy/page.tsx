@@ -40,7 +40,7 @@ export default async function PrivacyPage({ searchParams }: { searchParams: Prom
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
-      <SectionHeading eyebrow="Rampart website" title="Privacy" />
+      <SectionHeading level={1} title="Privacy" />
 
       {deleted && (
         <p role="status" className="bg-gain/15 px-4 py-3 text-limestone text-shadow-pixel">

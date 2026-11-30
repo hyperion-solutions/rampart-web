@@ -43,7 +43,7 @@ export default async function AdminBoardPage({ params }: { params: Promise<{ boa
   return (
     <section className="mx-auto max-w-5xl space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading eyebrow="Admin · Bingo" title={board.title} />
+        <SectionHeading level={1} title={board.title} note="Admin" />
         <div className="mb-6 flex items-center gap-3">
           <StatusBadge status={board.status} />
           <Link href="/admin/bingo" className="font-pixel text-pixel text-brass text-shadow-pixel hover:text-limestone">

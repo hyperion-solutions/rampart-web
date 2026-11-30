@@ -16,7 +16,7 @@ export default async function AdminClaimsPage() {
 
   return (
     <section className="mx-auto max-w-4xl space-y-6">
-      <SectionHeading eyebrow="Admin" title="Link requests" />
+      <SectionHeading level={1} title="Link requests" note="Admin" />
       <p className="text-steel text-shadow-pixel">
         Members who don&apos;t use Dink ask to link an RSN here. Check it&apos;s really theirs before approving, for
         example by asking them on Discord to show the account in game. Approved accounts get the Verified badge.

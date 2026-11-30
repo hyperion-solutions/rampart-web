@@ -48,7 +48,7 @@ export default async function LinkAccountPage() {
 
   return (
     <section className="mx-auto max-w-3xl space-y-6">
-      <SectionHeading eyebrow="My account" title="Link your account" />
+      <SectionHeading level={1} title="Link your account" />
 
       <LinkWizard
         hasLink={token !== null}

@@ -16,9 +16,10 @@ export default async function MembersPage() {
 
   return (
     <VerifiedAccountsProvider>
+      <h1 className="sr-only">Members</h1>
       <div className="space-y-16">
         <section>
-          <SectionHeading eyebrow={`${formatNumber(roster.total)} defenders`} title="Leadership" />
+          <SectionHeading title="Leadership" note={`${formatNumber(roster.total)} defenders in the clan.`} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {roster.leadership.flatMap((group) =>
               group.members.map((m) => <LeaderCard key={m.id} member={m} highlight={HIGHLIGHT_RANKS.has(group.rank)} />),
@@ -27,7 +28,7 @@ export default async function MembersPage() {
         </section>
 
         <section>
-          <SectionHeading eyebrow="Sorted by rank, then total XP" title="Members" />
+          <SectionHeading title="Members" note="Sorted by rank, then total XP." />
           <MemberTable members={roster.members} />
         </section>
       </div>

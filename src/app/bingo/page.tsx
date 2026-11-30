@@ -55,7 +55,7 @@ export default async function BingoPage() {
   return (
     <section className="mx-auto max-w-4xl space-y-10">
       <div>
-        <SectionHeading eyebrow="Clan events" title="Bingo" />
+        <SectionHeading level={1} title="Bingo" note="Team boards for clan events. Drops count as they happen." />
         {live.length === 0 ? (
           <p className="pixel-box p-6 text-steel text-shadow-pixel">
             No bingo running right now. Watch the Rampart Discord for the next one.
@@ -66,7 +66,7 @@ export default async function BingoPage() {
       </div>
       {finished.length > 0 && (
         <div>
-          <h2 className="mb-4 font-quill text-pixel-2x text-lightning text-shadow-pixel">Past boards</h2>
+          <SectionHeading title="Past boards" />
           {list(finished)}
         </div>
       )}

@@ -16,7 +16,7 @@ export default async function AdminBingoPage() {
   return (
     <section className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading eyebrow="Admin" title="Bingo boards" />
+        <SectionHeading level={1} title="Bingo boards" note="Admin" />
         <Link href="/admin/bingo/new" className="pixel-btn mb-6 bg-rune text-white">
           Create board
         </Link>

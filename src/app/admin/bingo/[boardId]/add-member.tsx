@@ -48,7 +48,7 @@ export function AddMember({ boardId, teamId, teamName }: { boardId: string; team
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={`Add to ${teamName}: Discord name or RSN`}
-        className="block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none placeholder:text-steel/60 focus:border-rune"
+        className="block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none placeholder:text-steel/60 focus:border-brass"
       />
       {shown.length > 0 && (
         <ul className="pixel-box max-h-56 overflow-y-auto">
