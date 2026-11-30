@@ -84,4 +84,8 @@ Significant choices are recorded in `docs/decisions/NNNN-title.md` (context, dec
 - Dink `LOOT` counts toward running boards (see `docs/decisions/0003-dink-bingo-tracking.md`): `/api/dink/[token]` identifies the linked account (`IdentifyDinkAccount`), then `RecordDinkDrops` adds each item through `AddTileProgress` with source `dink`. Keep manual and Dink drops on that one path. `<Dink link>/config` is Dink's Dynamic Config URL (0006): it serves only `lootItemAllowlist`; never add other Dink settings to it.
 
 ## Out of scope for now
-Automated tests, our own RuneLite plugin. A Discord bot is proposed for v0.6 (`docs/decisions/0004-discord-bot.md`); build it only through that milestone.
+Automated tests. A Discord bot is proposed for v0.6 (`docs/decisions/0004-discord-bot.md`); build it only through that milestone, and for many Discord servers, not just Rampart's (0008).
+
+## Future direction (proposed)
+- A platform for many clans, with Rampart as the first clan (`docs/decisions/0008-platform-for-many-clans.md`): v0.7 Clans, v0.8 Clan sign-up, v1.0 Clan vs clan. Until v0.7 lands, the single-clan settings in `site.ts` stay as they are.
+- Our own RuneLite plugin as a drop source next to Dink (`docs/decisions/0009-runelite-plugin.md`): v0.9. Build it only through that milestone.
