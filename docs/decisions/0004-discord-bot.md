@@ -3,7 +3,7 @@
 - **Status:** Proposed
 - **Date:** 2026-11-28
 - **Release:** v0.6 Discord bot
-- **Amended by:** 0005 (the site stores drop screenshots itself; the bot only posts them)
+- **Amended by:** 0005 (the site stores drop screenshots itself; the bot only posts them); 0008 (one platform bot for many clan servers)
 
 ## Context
 
