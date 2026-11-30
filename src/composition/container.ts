@@ -75,6 +75,9 @@ import { DrizzleBoardRepository } from "@/modules/bingo/infrastructure/db/drizzl
 import { DrizzleCompletionRepository } from "@/modules/bingo/infrastructure/db/drizzle-completion-repository";
 import { DrizzleTeamRepository } from "@/modules/bingo/infrastructure/db/drizzle-team-repository";
 import { DrizzleTileRepository } from "@/modules/bingo/infrastructure/db/drizzle-tile-repository";
+import { SendTestMessage } from "@/modules/discord/application/send-test-message";
+import { DiscordBotMessenger } from "@/modules/discord/infrastructure/discord-bot-messenger";
+import { DiscordRestClient } from "@/modules/discord/infrastructure/discord-rest-client";
 import { env } from "@/shared/config/env";
 import { site } from "@/shared/config/site";
 
@@ -97,6 +100,9 @@ export function createContainer() {
   const bingoProgress = new DrizzleProgressRepository(getBingoDb);
   const screenshotStore = env.blobStoreId ? new VercelBlobScreenshotStore(env.blobStoreId) : null;
   const screenshotIndex = new DrizzleScreenshotIndex(getBingoDb);
+  const discordMessenger = env.discordBotToken
+    ? new DiscordBotMessenger(new DiscordRestClient(env.discordBotToken, site.url))
+    : null;
   const getBoardOverview = new GetBoardOverview(bingoBoards, bingoTiles, bingoTeams, bingoCompletions, bingoProgress);
   const addTileProgress = new AddTileProgress(bingoBoards, bingoTiles, bingoTeams, bingoProgress, bingoCompletions, bingoPlayers);
   return {
@@ -168,6 +174,9 @@ export function createContainer() {
       cleanUpScreenshots: screenshotStore ? new CleanUpScreenshots(screenshotIndex, screenshotStore) : null,
     },
     unlinkAccount: new UnlinkAccount(linkedAccounts),
+    discord: {
+      sendTestMessage: new SendTestMessage(discordMessenger),
+    },
     /** Turns a Dink HTTP request into a domain notification (adapter). */
     readDinkNotification,
   };

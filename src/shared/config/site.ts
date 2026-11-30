@@ -8,6 +8,11 @@ export const site = {
   discordInviteUrl: "https://discord.gg/j6kYFNjNaa",
   /** Rampart Discord server id. Only its members with a clan rank role can sign in. */
   discordGuildId: "1523846871708340294",
+  /**
+   * Channel where the bot posts counted bingo drops (docs/decisions/0004-discord-bot.md).
+   * Null until it's set: posting is skipped.
+   */
+  bingoChannelId: null as string | null,
   /** Where members without a rank ask for one. */
   rankRequestChannelId: "1523877215106891888",
   /**

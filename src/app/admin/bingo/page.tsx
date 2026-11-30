@@ -4,6 +4,7 @@ import { container } from "@/composition/container";
 import { requireAdmin } from "@/composition/require-admin";
 import { formatDateTime } from "@/shared/lib/format";
 import { SectionHeading } from "@/shared/ui/section-heading";
+import { DiscordTest } from "./_components/discord-test";
 import { StatusBadge } from "./_components/status-badge";
 
 export const metadata = { title: "Bingo boards | Rampart" };
@@ -45,6 +46,11 @@ export default async function AdminBingoPage() {
           ))}
         </ul>
       )}
+
+      <div className="pt-6">
+        <SectionHeading title="Discord bot" />
+        <DiscordTest />
+      </div>
     </section>
   );
 }

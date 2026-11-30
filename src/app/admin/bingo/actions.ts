@@ -6,6 +6,8 @@ import { container } from "@/composition/container";
 import { requireAdmin } from "@/composition/require-admin";
 import type { BoardDetails, BoardStatus } from "@/modules/bingo/domain/board";
 import type { TileInput } from "@/modules/bingo/domain/tile";
+import { messageUrl } from "@/modules/discord/domain/discord-messenger";
+import { site } from "@/shared/config/site";
 
 export type BoardFormState = { readonly error: string } | null;
 
@@ -172,4 +174,19 @@ export async function setCaptainAction(formData: FormData): Promise<void> {
   const userId = String(formData.get("userId") ?? "");
   await container.bingo.setTeamCaptain.execute(boardId, String(formData.get("teamId") ?? ""), userId || null);
   revalidatePath(`/admin/bingo/${boardId}`);
+}
+
+export type DiscordTestState =
+  | { readonly ok: true; readonly messageUrl: string }
+  | { readonly ok: false; readonly error: string }
+  | null;
+
+/** Posts a test message to the bingo channel, to check the Discord bot is set up. */
+export async function sendDiscordTestAction(): Promise<DiscordTestState> {
+  const admin = await requireAdmin("/admin/bingo");
+  const result = await container.discord.sendTestMessage.execute({
+    channelId: site.bingoChannelId,
+    sentBy: admin.name ?? "an admin",
+  });
+  return result.ok ? { ok: true, messageUrl: messageUrl(result.value) } : result;
 }
