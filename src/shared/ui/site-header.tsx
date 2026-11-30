@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { DiscordButton } from "@/shared/ui/discord-button";
+import { NavLink } from "@/shared/ui/nav-link";
 
 const links = [
   { href: "/", label: "Clan" },
@@ -24,15 +25,9 @@ export function SiteHeader({ actions }: { actions?: React.ReactNode }) {
           />
           <span className="hidden font-quill text-pixel-2x text-lightning text-shadow-pixel sm:inline">Rampart</span>
         </Link>
-        <nav className="flex items-center gap-1 sm:gap-3">
+        <nav aria-label="Main" className="flex items-center gap-1 sm:gap-3">
           {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="px-1.5 py-1 font-pixel text-pixel text-brass text-shadow-pixel hover:text-limestone sm:px-2"
-            >
-              {l.label}
-            </Link>
+            <NavLink key={l.href} href={l.href} label={l.label} />
           ))}
           <DiscordButton label="Discord" labelClassName="hidden sm:inline" className="ml-1 px-3 py-1.5" />
           {actions}

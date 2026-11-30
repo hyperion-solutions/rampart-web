@@ -16,7 +16,7 @@ export function ManualLinkForm() {
           required
           maxLength={12}
           autoComplete="off"
-          className="mt-1 block w-full max-w-xs border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-rune"
+          className="mt-1 block w-full max-w-xs border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-brass"
         />
       </label>
       <button type="submit" disabled={pending} className="pixel-btn bg-granite text-brass disabled:opacity-60">

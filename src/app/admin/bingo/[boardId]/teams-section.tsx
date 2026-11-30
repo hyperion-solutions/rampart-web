@@ -75,7 +75,7 @@ export function TeamsSection({
                     <select
                       name="userId"
                       defaultValue={team.captainUserId ?? ""}
-                      className="mt-1 block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-rune"
+                      className="mt-1 block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-brass"
                     >
                       <option value="">No captain</option>
                       {teamMembers.map((m) => (

@@ -31,7 +31,7 @@ export default async function AccountPage() {
 
   return (
     <section className="mx-auto max-w-4xl">
-      <SectionHeading eyebrow="Signed in with Discord" title="My account" />
+      <SectionHeading level={1} title="My account" />
       <CharacterPanel
         name={name ?? "Member"}
         image={image ?? null}
@@ -49,12 +49,14 @@ export default async function AccountPage() {
       />
 
       <div className="mt-10">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-quill text-pixel-2x text-lightning text-shadow-pixel">Linked accounts</h2>
-          <Link href="/account/link" className="pixel-btn bg-rune text-white">
-            {accounts.length === 0 ? "Link an account" : "Link another account"}
-          </Link>
-        </div>
+        <SectionHeading
+          title="Linked accounts"
+          action={
+            <Link href="/account/link" className="pixel-btn bg-rune text-white">
+              {accounts.length === 0 ? "Link an account" : "Link another account"}
+            </Link>
+          }
+        />
         {accounts.length === 0 ? (
           <p className="pixel-box p-6 text-steel text-shadow-pixel">
             No accounts linked yet. Link your clan accounts by logging in with the Dink RuneLite plugin.

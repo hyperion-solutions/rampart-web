@@ -10,7 +10,7 @@ export default async function NewBoardPage() {
   await requireAdmin("/admin/bingo/new");
   return (
     <section className="mx-auto max-w-3xl space-y-6">
-      <SectionHeading eyebrow="Admin · Bingo" title="Create a board" />
+      <SectionHeading level={1} title="Create a board" />
       <div className="pixel-box p-6">
         <BoardForm action={createBoardAction} submitLabel="Create board" />
       </div>

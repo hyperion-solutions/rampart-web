@@ -22,7 +22,7 @@ export interface EditorTile {
 type ItemsById = Readonly<Record<number, PickedItem>>;
 
 const inputClass =
-  "mt-1 block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-rune";
+  "mt-1 block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-brass";
 
 /**
  * The admin's board editor: click a square, then fill it in the panel.

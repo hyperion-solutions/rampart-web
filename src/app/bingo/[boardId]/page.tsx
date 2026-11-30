@@ -113,11 +113,12 @@ export default async function BingoBoardPage({
     <section className="mx-auto max-w-6xl space-y-8">
       {version && <LiveRefresh boardId={board.id} version={version} />}
       <div>
-        <SectionHeading eyebrow={`Bingo · ${board.status === "live" ? "Live" : board.status === "finished" ? "Finished" : "Draft (admins only)"}`} title={board.title} />
-        <p className="text-steel text-shadow-pixel">
-          {board.size}×{board.size} · {formatDateTime(board.startsAt)} to {formatDateTime(board.endsAt)}
-        </p>
-        <div className="mt-4">
+        <SectionHeading
+          level={1}
+          title={board.title}
+          note={`${board.status === "live" ? "Live" : board.status === "finished" ? "Finished" : "Draft (admins only)"}: ${board.size}×${board.size}, ${formatDateTime(board.startsAt)} to ${formatDateTime(board.endsAt)}`}
+        />
+        <div>
           <BoardCountdown
             variant="title"
             startsAt={board.startsAt.toISOString()}

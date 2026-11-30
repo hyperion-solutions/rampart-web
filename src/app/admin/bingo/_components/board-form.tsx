@@ -12,7 +12,7 @@ const toLocalInput = (d: Date) => {
 };
 
 const inputClass =
-  "mt-1 block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-rune";
+  "mt-1 block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-brass";
 
 /**
  * Create or edit a board. Dates are entered in the admin's local time and sent as ISO timestamps,

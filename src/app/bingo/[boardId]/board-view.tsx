@@ -210,7 +210,7 @@ const clampAmount = (value: string, remaining: number) => {
 };
 
 const inputClass =
-  "block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-rune";
+  "block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-brass";
 
 function TileDetails({
   boardId,

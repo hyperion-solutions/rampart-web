@@ -93,7 +93,7 @@ export function ItemPicker({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search items, e.g. whip"
           aria-controls={listId}
-          className="block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none placeholder:text-steel/60 focus:border-rune"
+          className="block w-full border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none placeholder:text-steel/60 focus:border-brass"
         />
         {loading && <span className="absolute top-3 right-3 font-pixel text-pixel text-steel">...</span>}
       </div>

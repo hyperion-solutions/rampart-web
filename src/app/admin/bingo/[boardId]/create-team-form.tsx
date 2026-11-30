@@ -16,7 +16,7 @@ export function CreateTeamForm({ boardId }: { boardId: string }) {
           name="name"
           required
           maxLength={30}
-          className="mt-1 block border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-rune"
+          className="mt-1 block border-4 border-black bg-obsidian px-3 py-2 font-pixel text-pixel text-limestone outline-none focus:border-brass"
         />
       </label>
       <fieldset className="flex items-center gap-2 pb-2">
