@@ -71,6 +71,13 @@
       "when": 1795831319037,
       "tag": "0009_drop_screenshots",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796336634752,
+      "tag": "0010_open_boards",
+      "breakpoints": true
     }
   ]
 }

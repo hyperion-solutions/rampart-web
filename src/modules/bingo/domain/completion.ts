@@ -2,7 +2,8 @@ import type { Board } from "./board";
 import type { Team } from "./team";
 import type { Tile } from "./tile";
 
-export type CompletionSource = "admin" | "dink";
+/** Who added a drop: an admin or captain, Dink, or anyone on an open board. */
+export type CompletionSource = "admin" | "dink" | "open";
 
 export interface Completion {
   readonly id: string;
@@ -14,6 +15,7 @@ export interface Completion {
   readonly note: string | null;
   /** The member whose drop finished the tile (unknown for completions before progress existed). */
   readonly completedBy: string | null;
+  /** Their Discord name, or the name typed on an open board. */
   readonly completedByName: string | null;
   readonly completedRsn: string | null;
 }

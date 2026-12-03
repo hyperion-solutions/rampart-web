@@ -23,6 +23,8 @@ export interface Board {
   readonly status: BoardStatus;
   readonly bonuses: LineBonuses;
   readonly createdBy: string | null;
+  /** Anyone with the link can view the board and add drops, without signing in. */
+  readonly isOpen: boolean;
 }
 
 export type BoardDetails = Pick<Board, "title" | "rules" | "size" | "startsAt" | "endsAt" | "bonuses">;

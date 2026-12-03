@@ -49,6 +49,7 @@ import { getItemsDb } from "@/modules/items/infrastructure/db/client";
 import { DrizzleItemCatalogRepository } from "@/modules/items/infrastructure/db/drizzle-item-catalog-repository";
 import { HttpItemSourceReader } from "@/modules/items/infrastructure/sources/http-item-source-reader";
 import { ChangeBoardStatus } from "@/modules/bingo/application/change-board-status";
+import { SetBoardOpen } from "@/modules/bingo/application/set-board-open";
 import {
   AddTeamMember,
   CreateTeam,
@@ -137,6 +138,7 @@ export function createContainer() {
       updateBoard: new UpdateBoard(bingoBoards, bingoTiles),
       finishEndedBoards: new FinishEndedBoards(bingoBoards),
       changeBoardStatus: new ChangeBoardStatus(bingoBoards, bingoProgress, bingoCompletions),
+      setBoardOpen: new SetBoardOpen(bingoBoards),
       listBoards: new ListBoards(bingoBoards),
       listTrackedItemIds: new ListTrackedItemIds(bingoBoards, bingoTiles),
       getBoardVersion: new GetBoardVersion(bingoBoards, new DrizzleBoardActivity(getBingoDb)),

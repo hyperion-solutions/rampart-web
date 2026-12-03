@@ -53,6 +53,15 @@ export async function changeBoardStatusAction(formData: FormData): Promise<void>
   revalidatePath("/admin/bingo");
 }
 
+/** Opens the board to anyone with its link (view and add drops without signing in), or closes it. */
+export async function setBoardOpenAction(formData: FormData): Promise<void> {
+  const boardId = String(formData.get("boardId") ?? "");
+  await requireAdmin(`/admin/bingo/${boardId}`);
+  await container.bingo.setBoardOpen.execute(boardId, formData.get("open") === "true");
+  revalidatePath(`/admin/bingo/${boardId}`);
+  revalidatePath(`/bingo/${boardId}`);
+}
+
 export type TileActionResult = { readonly ok: true } | { readonly ok: false; readonly error: string };
 
 const isInt = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);

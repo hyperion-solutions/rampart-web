@@ -17,6 +17,7 @@ const toBoard = (r: BoardRow): Board => ({
   status: r.status,
   bonuses: { row: r.bonusRow, column: r.bonusColumn, diagonal: r.bonusDiagonal, blackout: r.bonusBlackout },
   createdBy: r.createdBy,
+  isOpen: r.isOpen,
 });
 
 /** BoardDetails → table columns. */
@@ -58,6 +59,12 @@ export class DrizzleBoardRepository implements BoardRepository {
 
   async setStatus(id: string, status: BoardStatus): Promise<Board> {
     const [row] = await this.db().update(bingoBoards).set({ status }).where(eq(bingoBoards.id, id)).returning();
+    if (!row) throw new Error(`Board ${id} no longer exists`);
+    return toBoard(row);
+  }
+
+  async setOpen(id: string, isOpen: boolean): Promise<Board> {
+    const [row] = await this.db().update(bingoBoards).set({ isOpen }).where(eq(bingoBoards.id, id)).returning();
     if (!row) throw new Error(`Board ${id} no longer exists`);
     return toBoard(row);
   }

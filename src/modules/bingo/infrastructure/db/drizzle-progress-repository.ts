@@ -35,7 +35,7 @@ export class DrizzleProgressRepository implements ProgressRepository, BingoHisto
       amount: e.amount,
       itemId: e.itemId,
       obtainedBy: e.obtainedBy,
-      obtainedByName: r.obtainedByName,
+      obtainedByName: r.obtainedByName ?? e.obtainedByName,
       obtainedRsn: e.obtainedRsn,
       source: e.source,
       addedBy: e.addedBy,

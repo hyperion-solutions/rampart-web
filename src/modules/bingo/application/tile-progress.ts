@@ -15,17 +15,25 @@ import type { ScreenshotStore } from "../domain/screenshot-store";
 import { type Actor, canEditTeamProgress } from "../domain/team";
 import { fail, ok, type Result } from "./board-result";
 
+/** Longest "who got it" name on open boards (OSRS names are 12 characters; leave room for notes like "Bob (alt)"). */
+const MAX_NAME = 40;
+
 export interface AddProgressInput {
   readonly boardId: string;
   readonly teamId: string;
   readonly tileId: string;
   readonly amount: number;
   readonly itemId: number | null;
-  /** The team member who got the drop. */
-  readonly obtainedBy: string;
+  /** The team member who got the drop. Null on open boards, where the name is typed instead. */
+  readonly obtainedBy: string | null;
   readonly obtainedRsn: string | null;
+  /** Open boards: who got it, as typed (a name or RSN). */
+  readonly obtainedByName: string | null;
   readonly source: CompletionSource;
-  /** Who is adding it (an admin or the team's captain); null for Dink, which the system trusts. */
+  /**
+   * Who is adding it (an admin or the team's captain); null for Dink, which the system trusts.
+   * On open boards (source "open") anyone may add, signed in or not.
+   */
   readonly actor: Actor | null;
   readonly note: string | null;
 }
@@ -56,7 +64,13 @@ export class AddTileProgress {
     // screenshots until they finish the board; Dink (#32) only counts drops inside the window.
     if (now < board.startsAt) return fail("This board hasn't started yet. Drops can be added once it begins.");
     // After the end, only admins catch up on late screenshots (captains and Dink stop at the end).
-    if (hasEnded(board, now) && input.actor && !input.actor.isAdmin) return fail(ENDED_ADMINS_ONLY);
+    const open = input.source === "open";
+    if (open && !board.isOpen) return fail("This board isn't open. Sign in to add drops.");
+    if (hasEnded(board, now) && (open ? !input.actor?.isAdmin : input.actor && !input.actor.isAdmin)) {
+      return fail(ENDED_ADMINS_ONLY);
+    }
+    const typedName = input.obtainedByName?.trim().slice(0, MAX_NAME) ?? "";
+    if (open && typedName.length === 0) return fail("Type who got the drop.");
 
     const [tiles, teams, members] = await Promise.all([
       this.tiles.listForBoard(input.boardId),
@@ -67,16 +81,16 @@ export class AddTileProgress {
     if (!tile) return fail("That tile isn't on this board.");
     const team = teams.find((t) => t.id === input.teamId);
     if (!team) return fail("That team isn't on this board.");
-    if (input.actor && !canEditTeamProgress(input.actor, team)) {
+    if (!open && input.actor && !canEditTeamProgress(input.actor, team)) {
       return fail("Only admins and this team's captain can add drops.");
     }
-    if (!members.some((m) => m.teamId === input.teamId && m.userId === input.obtainedBy)) {
+    if (!open && !members.some((m) => m.teamId === input.teamId && m.userId === input.obtainedBy)) {
       return fail("Pick a member of this team as the one who got the drop.");
     }
     if (input.itemId !== null && tile.itemIds.length > 0 && !tile.itemIds.includes(input.itemId)) {
       return fail("That item doesn't count for this tile.");
     }
-    if (input.obtainedRsn !== null) {
+    if (!open && input.obtainedBy !== null && input.obtainedRsn !== null) {
       const [player] = await this.players.findByUserIds([input.obtainedBy]);
       if (!player?.rsns.includes(input.obtainedRsn)) return fail("That RSN isn't linked to this member.");
     }
@@ -102,8 +116,9 @@ export class AddTileProgress {
       tileId: input.tileId,
       amount,
       itemId: input.itemId,
-      obtainedBy: input.obtainedBy,
-      obtainedRsn: input.obtainedRsn,
+      obtainedBy: open ? null : input.obtainedBy,
+      obtainedRsn: open ? null : input.obtainedRsn,
+      obtainedByName: open ? typedName : null,
       source: input.source,
       addedBy,
       note,
@@ -117,8 +132,9 @@ export class AddTileProgress {
         source: input.source,
         markedBy: addedBy,
         note,
-        completedBy: input.obtainedBy,
-        completedRsn: input.obtainedRsn,
+        completedBy: open ? null : input.obtainedBy,
+        completedRsn: open ? null : input.obtainedRsn,
+        completedByName: open ? typedName : null,
       });
     }
     return ok({ entryId, done: after.done, target: after.target, complete: after.complete });
@@ -136,16 +152,20 @@ export class UndoLastProgress {
   ) {}
 
   async execute(
-    input: { boardId: string; teamId: string; tileId: string; actor: Actor },
+    /** actor is null for someone who isn't signed in: only allowed on open boards. */
+    input: { boardId: string; teamId: string; tileId: string; actor: Actor | null },
     now: Date = new Date(),
   ): Promise<Result<null>> {
     const board = await this.boards.findById(input.boardId);
     if (!board) return fail("That board doesn't exist.");
     if (board.status !== "live") return fail("Drops can only be changed while the board is live.");
-    if (hasEnded(board, now) && !input.actor.isAdmin) return fail(ENDED_ADMINS_ONLY);
+    if (hasEnded(board, now) && !input.actor?.isAdmin) return fail(ENDED_ADMINS_ONLY);
     const team = (await this.teams.listForBoard(input.boardId)).find((t) => t.id === input.teamId);
     if (!team) return fail("That team isn't on this board.");
-    if (!canEditTeamProgress(input.actor, team)) return fail("Only admins and this team's captain can undo drops.");
+    // Open boards: anyone can undo. Otherwise admins and the team's captain.
+    if (!board.isOpen && !(input.actor && canEditTeamProgress(input.actor, team))) {
+      return fail("Only admins and this team's captain can undo drops.");
+    }
     const tile = (await this.tiles.listForBoard(input.boardId)).find((t) => t.id === input.tileId);
     if (!tile) return fail("That tile isn't on this board.");
 
