@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BoardCountdown } from "@/app/_components/board-countdown";
 import { teamSwatch } from "@/app/_components/team-colour";
+import { auth } from "@/composition/auth";
 import { container } from "@/composition/container";
 import { requireMember } from "@/composition/require-admin";
 import { formatDateTime } from "@/shared/lib/format";
@@ -49,15 +50,18 @@ export default async function BingoBoardPage({
 }) {
   const { boardId } = await params;
   const { team: teamParam } = await searchParams;
-  const user = await requireMember(`/bingo/${boardId}`);
-  const isAdmin = user.isAdmin === true;
+  // Open boards are for anyone with the link; other boards need sign-in.
+  const session = await auth();
+  const user = session?.user?.id ? session.user : null;
+  const isAdmin = user?.isAdmin === true;
 
   // Admins can preview drafts here; members only see live and finished boards.
   const overview = await container.bingo.getBoardOverview.execute(boardId, { includeDrafts: isAdmin }).catch(() => null);
+  if (!user && !overview?.board.isOpen) await requireMember(`/bingo/${boardId}`);
   if (!overview) notFound();
   const { board, tiles, teams, members, completions, progress, scores, maxPoints } = overview;
 
-  const myTeamId = members.find((m) => m.userId === user.id)?.teamId;
+  const myTeamId = user ? members.find((m) => m.userId === user.id)?.teamId : undefined;
   const selectedTeam =
     teams.find((t) => t.id === teamParam) ?? teams.find((t) => t.id === myTeamId) ?? scores[0]?.team ?? null;
 
@@ -102,12 +106,13 @@ export default async function BingoBoardPage({
 
   const now = new Date();
   const ended = board.status === "live" && hasEnded(board, now);
-  const isCaptain = selectedTeam !== null && selectedTeam.captainUserId === user.id;
-  // Captains add drops while the board runs; after the end only admins catch up on late screenshots.
-  const canEdit = board.status === "live" && board.startsAt <= now && (isAdmin || (isCaptain && !ended));
+  const isCaptain = user !== null && selectedTeam !== null && selectedTeam.captainUserId === user.id;
+  // Captains (or anyone, on open boards) add drops while the board runs; after the end only
+  // admins catch up on late screenshots.
+  const canEdit = board.status === "live" && board.startsAt <= now && (isAdmin || ((isCaptain || board.isOpen) && !ended));
 
   // Live boards update themselves as drops come in (from Dink or added by hand).
-  const version = board.status === "live" ? await container.bingo.getBoardVersion.execute(board.id, { includeDrafts: isAdmin }) : null;
+  const version = board.status === "live" ? await container.bingo.getBoardVersion.execute(board.id, { includeDrafts: isAdmin, signedIn: user !== null }) : null;
 
   return (
     <section className="mx-auto max-w-6xl space-y-8">
@@ -118,6 +123,12 @@ export default async function BingoBoardPage({
           title={board.title}
           note={`${board.status === "live" ? "Live" : board.status === "finished" ? "Finished" : "Draft (admins only)"}: ${board.size}×${board.size}, ${formatDateTime(board.startsAt)} to ${formatDateTime(board.endsAt)}`}
         />
+        {board.isOpen && board.status === "live" && (
+          <p className="mb-2 text-steel text-shadow-pixel">
+            Open board: anyone with this link can add drops. Click a tile, type who got it, and paste the Discord link to
+            the screenshot.
+          </p>
+        )}
         <div>
           <BoardCountdown
             variant="title"
@@ -204,10 +215,12 @@ export default async function BingoBoardPage({
                 {isCaptain && canEdit && " (you can add drops for your team)"}
               </span>
             )}
-            <span className="text-steel">
-              {" "}
-              ({members.filter((m) => m.teamId === selectedTeam.id).map((m) => m.displayName).join(", ") || "no members yet"})
-            </span>
+            {!board.isOpen && (
+              <span className="text-steel">
+                {" "}
+                ({members.filter((m) => m.teamId === selectedTeam.id).map((m) => m.displayName).join(", ") || "no members yet"})
+              </span>
+            )}
           </p>
         )}
         <BoardView
@@ -221,6 +234,7 @@ export default async function BingoBoardPage({
           )}
           members={teamPlayers.map((p) => ({ userId: p.userId, displayName: p.displayName, rsns: p.rsns }))}
           canEdit={canEdit}
+          openBoard={board.isOpen}
           notStartedYet={board.status === "live" && board.startsAt > now}
           tiles={tiles.map((t) => ({
             id: t.id,

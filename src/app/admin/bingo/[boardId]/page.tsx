@@ -4,8 +4,9 @@ import { container } from "@/composition/container";
 import { requireAdmin } from "@/composition/require-admin";
 import { BACK_TO_DRAFT_BLOCKED, canGoBackToDraft, hasEnded, isLocked, lockedReason } from "@/modules/bingo/domain/board";
 import { formatDateTime } from "@/shared/lib/format";
+import { site } from "@/shared/config/site";
 import { SectionHeading } from "@/shared/ui/section-heading";
-import { changeBoardStatusAction, updateBoardAction } from "../actions";
+import { changeBoardStatusAction, setBoardOpenAction, updateBoardAction } from "../actions";
 import { BoardForm } from "../_components/board-form";
 import { StatusBadge } from "../_components/status-badge";
 import { BoardEditor } from "./board-editor";
@@ -77,6 +78,32 @@ export default async function AdminBoardPage({ params }: { params: Promise<{ boa
           <p className="w-full text-steel text-shadow-pixel">{BACK_TO_DRAFT_BLOCKED}</p>
         )}
       </div>
+
+      <form action={setBoardOpenAction} className="pixel-box flex flex-wrap items-center justify-between gap-4 p-5">
+        <input type="hidden" name="boardId" value={board.id} />
+        <input type="hidden" name="open" value={board.isOpen ? "false" : "true"} />
+        <div className="space-y-1">
+          <p className="font-pixel text-pixel text-limestone text-shadow-pixel">
+            {board.isOpen ? "Open board" : "Members only"}
+          </p>
+          <p className="text-steel text-shadow-pixel">
+            {board.isOpen
+              ? "Anyone with the board's link can see it, add drops (typing who got them) and undo the last drop, without signing in. Dink drops don't count here."
+              : "Only signed-in members can see this board. Captains and admins add drops."}
+          </p>
+          {board.isOpen && board.status !== "draft" && (
+            <p className="text-steel text-shadow-pixel">
+              Share this link:{" "}
+              <Link href={`/bingo/${board.id}`} className="break-all font-pixel text-pixel text-brass hover:text-limestone">
+                {`${site.url}/bingo/${board.id}`}
+              </Link>
+            </p>
+          )}
+        </div>
+        <button type="submit" className={`pixel-btn ${board.isOpen ? "bg-granite text-brass" : "bg-rune text-white"}`}>
+          {board.isOpen ? "Make members only" : "Open to anyone with the link"}
+        </button>
+      </form>
 
       {!locked && tiles.length < board.size * board.size && (
         <p role="status" className="bg-brass/15 px-4 py-3 text-limestone text-shadow-pixel">

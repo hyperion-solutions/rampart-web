@@ -57,7 +57,7 @@ Fonts are the OSRS bitmap fonts in `src/shared/fonts/` (loaded once via `next/fo
 - `font-quill` RuneScape Quill 8: headings and the wordmark.
 Only use `text-pixel` (16px), `text-pixel-2x` (32px) and `text-pixel-3x` (48px); other sizes blur bitmap fonts.
 Utilities: `.pixel-box` (notched, bevelled panel), `.pixel-btn` (button that presses in), `.pixel-rule` (title-bar rule used by `SectionHeading`; give each page one `level={1}` heading, and a `note` only when it adds information), `.text-shadow-pixel`, `.storm` (glow behind the crest), `.line-glow` (completed bingo line), `.blink` (urgent countdown), `StormBackdrop` (landing hero: pixel storm and castle, SVG only; lightning flashes are stepped, not faded), `.crest` (blends the crest's black background into the page). Use the full-quality crest `public/brand/rampart-crest.webp`; don't pixelate it.
-Images and animations go in `public/sprites/` (or `brand/`, `guide/`, `loading/`, `icons/`), never in `public/account`, `public/bingo` or `public/admin`: the sign-in proxy (`src/proxy.ts`) covers those paths.
+Images and animations go in `public/sprites/` (or `brand/`, `guide/`, `loading/`, `icons/`), never in `public/account`, `public/bingo` or `public/admin`: those are member page paths, which the sign-in proxy (`src/proxy.ts`) or the pages themselves keep behind sign-in.
 Loading: pages that load data on the server get a `loading.tsx` with `LoadingStopwatch` (the OSRS giant stopwatch, `public/loading/`) and a short label such as "Loading boards...". Static pages and plain forms don't need one.
 
 ## Decisions
@@ -81,6 +81,7 @@ Significant choices are recorded in `docs/decisions/NNNN-title.md` (context, dec
 - Store item ids on tiles, never names or image URLs. Item icons come from `static.runelite.net/cache/item/icon/<id>.png` through the image service.
 - Admin-only pages and actions use `requireAdmin()` (Officer and above).
 - Board lifecycle (`domain/board.ts`): **draft** (hidden, editable) → **live** (squares locked from the start, `isLocked`; captains and Dink add drops until the end) → **ended** (live past `endsAt`: admins only, for late screenshots, `hasEnded`) → **finished** (final; the daily cron `/api/cron/daily` finishes boards `AUTO_FINISH_AFTER_HOURS` after the end). Back to draft only before drops exist on a started board (`canGoBackToDraft`).
+- **Open boards** (`isOpen`, set by admins): anyone with the board's link can view it, add drops (typing who got it, source `open`) and undo, without signing in. The board page checks sign-in itself for other boards; the proxy only covers the `/bingo` list. Open drops still go through `AddTileProgress`.
 - Dink `LOOT` counts toward running boards (see `docs/decisions/0003-dink-bingo-tracking.md`): `/api/dink/[token]` identifies the linked account (`IdentifyDinkAccount`), then `RecordDinkDrops` adds each item through `AddTileProgress` with source `dink`. Keep manual and Dink drops on that one path. `<Dink link>/config` is Dink's Dynamic Config URL (0006): it serves only `lootItemAllowlist`; never add other Dink settings to it.
 
 ## Out of scope for now

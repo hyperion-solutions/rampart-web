@@ -18,6 +18,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Member and admin pages. Not /api: those answer with JSON errors themselves.
-  matcher: ["/account/:path*", "/bingo/:path*", "/admin/:path*"],
+  // Member and admin pages. Not /api: those answer with JSON errors themselves. Board pages
+  // (/bingo/<id>) check sign-in themselves, because open boards are for anyone with the link.
+  matcher: ["/account/:path*", "/bingo", "/admin/:path*"],
 };

@@ -13,6 +13,7 @@ export interface BoardRepository {
   list(statuses?: readonly BoardStatus[]): Promise<Board[]>;
   updateDetails(id: string, details: BoardDetails): Promise<Board>;
   setStatus(id: string, status: BoardStatus): Promise<Board>;
+  setOpen(id: string, isOpen: boolean): Promise<Board>;
 }
 
 /** Port: tiles and the items that complete them. */
@@ -54,6 +55,8 @@ export interface CompletionRepository {
     note: string | null;
     completedBy: string | null;
     completedRsn: string | null;
+    /** Typed name, for open boards. */
+    completedByName: string | null;
   }): Promise<Completion | null>;
   unmark(teamId: string, tileId: string): Promise<void>;
 }

@@ -8,7 +8,7 @@ import { bingoCompletions, bingoTeams } from "./schema";
 
 type CompletionRow = typeof bingoCompletions.$inferSelect;
 
-const toCompletion = (r: CompletionRow, completedByName: string | null): Completion => ({
+const toCompletion = (r: CompletionRow, discordName: string | null): Completion => ({
   id: r.id,
   teamId: r.teamId,
   tileId: r.tileId,
@@ -17,7 +17,7 @@ const toCompletion = (r: CompletionRow, completedByName: string | null): Complet
   markedBy: r.markedBy,
   note: r.note,
   completedBy: r.completedBy,
-  completedByName,
+  completedByName: discordName ?? r.completedByName,
   completedRsn: r.completedRsn,
 });
 
@@ -42,6 +42,7 @@ export class DrizzleCompletionRepository implements CompletionRepository {
     note: string | null;
     completedBy: string | null;
     completedRsn: string | null;
+    completedByName: string | null;
   }): Promise<Completion | null> {
     const [row] = await this.db().insert(bingoCompletions).values(input).onConflictDoNothing().returning();
     return row ? toCompletion(row, null) : null;

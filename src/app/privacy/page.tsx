@@ -30,6 +30,10 @@ const stored = [
     why: "To run clan bingo events and show the board, scoreboard and who got each drop (your Discord name and RSN). Drops are added by an admin or your team's captain, or reported by Dink while a board is running: then we keep the item, how many, what dropped it, and a smaller copy of Dink's screenshot if it sent one. Screenshots are kept only for drops that count, can be opened by anyone with their link (we only show it to signed-in members), and are deleted 30 days after the board finishes, or straight away if you delete your data. If you delete your data, your name and RSN are removed from bingo history; your team keeps its points.",
   },
   {
+    what: "Drops added on open bingo boards",
+    why: "Admins can open a board to anyone with its link. Drops added there keep the name typed in \"Who got it\", the item, how many, and the note (usually a Discord link to the screenshot). Anyone with the board's link can see them. They aren't tied to an account, so ask an admin to remove one.",
+  },
+  {
     what: "A scrambled copy (hash) of your Dink link",
     why: "To recognise your link when Dink uses it. The link itself isn't stored, so it can't be read back.",
   },

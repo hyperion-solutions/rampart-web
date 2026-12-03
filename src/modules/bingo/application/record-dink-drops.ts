@@ -88,6 +88,7 @@ export class RecordDinkDrops {
               amount: drop.quantity,
               itemId: drop.itemId,
               obtainedBy: input.userId,
+              obtainedByName: null,
               obtainedRsn: input.rsn,
               source: "dink",
               actor: null,

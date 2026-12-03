@@ -9,7 +9,10 @@ export interface ProgressEntry {
   readonly amount: number;
   readonly itemId: number | null;
   readonly obtainedBy: string | null;
-  /** Display name of who got it; null once they deleted their data. */
+  /**
+   * Display name of who got it: their Discord name, or the name typed on an open board.
+   * Null once a member deleted their data.
+   */
   readonly obtainedByName: string | null;
   readonly obtainedRsn: string | null;
   readonly source: CompletionSource;
@@ -25,7 +28,11 @@ export interface ProgressEntry {
 export type NewProgressEntry = Pick<
   ProgressEntry,
   "teamId" | "tileId" | "amount" | "itemId" | "obtainedBy" | "obtainedRsn" | "source" | "note"
-> & { readonly addedBy: string | null };
+> & {
+  readonly addedBy: string | null;
+  /** The typed name, for drops added on an open board (obtainedBy is null then). */
+  readonly obtainedByName: string | null;
+};
 
 /**
  * How far a team is on a tile. For "any" tiles every drop counts toward the quantity; for "all"

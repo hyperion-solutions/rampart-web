@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ItemIcon, type PickedItem } from "@/app/_components/item-picker";
-import { addDropAction, undoLastDropAction } from "../actions";
+import { addDropAction, addOpenDropAction, undoLastDropAction } from "../actions";
 import { DropScreenshot } from "@/app/_components/drop-screenshot";
 
 export interface ViewTile {
@@ -26,7 +26,7 @@ export interface ViewEntry {
   readonly itemName: string | null;
   readonly obtainedByName: string | null;
   readonly obtainedRsn: string | null;
-  readonly source: "admin" | "dink";
+  readonly source: "admin" | "dink" | "open";
   readonly addedByName: string | null;
   /** Added by the team's (current) captain, not an admin. */
   readonly addedByCaptain: boolean;
@@ -61,7 +61,7 @@ export interface ViewTeamMember {
 
 const EMPTY: ViewTileState = { done: 0, complete: false, obtainedItemIds: [], completedAt: null, completedByName: null, completedRsn: null, entries: [] };
 
-/** The board grid for one team. Admins add drops while the board is live. */
+/** The board grid for one team. Admins, captains (or anyone, on open boards) add drops while the board is live. */
 export function BoardView({
   boardId,
   size,
@@ -70,6 +70,7 @@ export function BoardView({
   states,
   members,
   canEdit,
+  openBoard,
   notStartedYet,
   lineSquares,
 }: {
@@ -82,6 +83,8 @@ export function BoardView({
   lineSquares: readonly string[];
   members: readonly ViewTeamMember[];
   canEdit: boolean;
+  /** Open board: anyone with the link adds drops, typing who got it. */
+  openBoard: boolean;
   /** Published but before its start time: nothing can be added yet. */
   notStartedYet: boolean;
 }) {
@@ -170,6 +173,7 @@ export function BoardView({
             state={states[open.id] ?? EMPTY}
             members={members}
             canEdit={canEdit}
+            openBoard={openBoard}
             notStartedYet={notStartedYet}
             onClose={() => setOpenId(null)}
           />
@@ -190,12 +194,14 @@ export function BoardView({
 }
 
 const linkify = (note: string) =>
-  /^https?:\/\/\S+$/.test(note) ? (
-    <a href={note} target="_blank" rel="noopener noreferrer" className="break-all text-brass hover:text-limestone">
-      {note}
-    </a>
-  ) : (
-    note
+  note.split(/(https?:\/\/\S+)/).map((part, i) =>
+    /^https?:\/\/\S+$/.test(part) ? (
+      <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="break-all text-brass hover:text-limestone">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
   );
 
 const who = (name: string | null, rsn: string | null) =>
@@ -219,6 +225,7 @@ function TileDetails({
   state,
   members,
   canEdit,
+  openBoard,
   notStartedYet,
   onClose,
 }: {
@@ -228,6 +235,8 @@ function TileDetails({
   state: ViewTileState;
   members: readonly ViewTeamMember[];
   canEdit: boolean;
+  /** Anyone can add drops, typing who got it instead of picking a member. */
+  openBoard: boolean;
   notStartedYet: boolean;
   onClose: () => void;
 }) {
@@ -249,6 +258,7 @@ function TileDetails({
     ? missing.some((i) => String(i.id) === itemId)
     : tile.quantity === 1 || (Number(amount) >= 1 && Number(amount) <= remaining);
   const [note, setNote] = useState("");
+  const [name, setName] = useState("");
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {
     setError(null);
@@ -264,15 +274,12 @@ function TileDetails({
   function addDrop() {
     if (!team) return;
     const [userId = "", rsn = ""] = obtained.split("|");
+    const common = { amount: all ? 1 : Number(amount), itemId: itemId ? Number(itemId) : null, note };
     run(
       () =>
-        addDropAction(boardId, team.id, tile.id, {
-          amount: all ? 1 : Number(amount),
-          itemId: itemId ? Number(itemId) : null,
-          obtainedBy: userId,
-          obtainedRsn: rsn || null,
-          note,
-        }),
+        openBoard
+          ? addOpenDropAction(boardId, team.id, tile.id, { ...common, name })
+          : addDropAction(boardId, team.id, tile.id, { ...common, obtainedBy: userId, obtainedRsn: rsn || null }),
       () => {
         setNote("");
         setAmount("1");
@@ -349,7 +356,7 @@ function TileDetails({
                   <span className="font-pixel text-pixel text-limestone">{who(e.obtainedByName, e.obtainedRsn)}</span>{" "}
                   <span className="text-steel">
                     got {e.amount > 1 ? `${e.amount}× ` : ""}
-                    {e.itemName ?? "it"} · {e.source === "dink" ? "Dink" : `added by ${e.addedByName ?? "an admin"}${e.addedByCaptain ? " (captain)" : ""}`} ·{" "}
+                    {e.itemName ?? "it"} · {e.source === "dink" ? "Dink" : e.source === "open" ? "added on the open board" : `added by ${e.addedByName ?? "an admin"}${e.addedByCaptain ? " (captain)" : ""}`} ·{" "}
                     {new Date(e.addedAt).toLocaleString()}
                   </span>
                   {e.note && <span className="block text-steel">{linkify(e.note)}</span>}
@@ -367,19 +374,30 @@ function TileDetails({
 
           {canEdit && !state.complete && (
             <div className="space-y-2">
-              {choices.length === 0 ? (
+              {!openBoard && choices.length === 0 ? (
                 <p className="text-steel text-shadow-pixel">Add members to {team.name} first.</p>
               ) : (
                 <>
                   <label className="block">
                     <span className="font-pixel text-pixel text-limestone text-shadow-pixel">Who got it</span>
-                    <select value={obtained} onChange={(e) => setObtained(e.target.value)} className={`mt-1 ${inputClass}`}>
-                      {choices.map((c) => (
-                        <option key={c.value} value={c.value}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
+                    {openBoard ? (
+                      <input
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        maxLength={40}
+                        required
+                        placeholder="Name or RSN"
+                        className={`mt-1 ${inputClass}`}
+                      />
+                    ) : (
+                      <select value={obtained} onChange={(e) => setObtained(e.target.value)} className={`mt-1 ${inputClass}`}>
+                        {choices.map((c) => (
+                          <option key={c.value} value={c.value}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </label>
                   {tile.items.length > 1 && (
                     <label className="block">
@@ -415,12 +433,12 @@ function TileDetails({
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     maxLength={300}
-                    placeholder="Note, e.g. link to the Discord screenshot"
+                    placeholder={openBoard ? "Discord link to the screenshot" : "Note, e.g. link to the Discord screenshot"}
                     className={`${inputClass} font-body`}
                   />
                   <button
                     type="button"
-                    disabled={pending || !amountValid}
+                    disabled={pending || !amountValid || (openBoard && name.trim().length === 0)}
                     onClick={addDrop}
                     className="pixel-btn bg-gain text-obsidian [text-shadow:none] disabled:opacity-60"
                   >

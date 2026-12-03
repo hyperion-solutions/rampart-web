@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   index,
   integer,
@@ -16,7 +17,7 @@ import { users } from "@/modules/accounts/infrastructure/db/schema";
 /** Bingo tables (docs/decisions/0002-bingo.md). Deleting a user removes their team memberships. */
 
 export const boardStatus = pgEnum("bingo_board_status", ["draft", "live", "finished"]);
-export const completionSource = pgEnum("bingo_completion_source", ["admin", "dink"]);
+export const completionSource = pgEnum("bingo_completion_source", ["admin", "dink", "open"]);
 
 export const bingoBoards = pgTable(
   "bingo_boards",
@@ -33,6 +34,8 @@ export const bingoBoards = pgTable(
     bonusColumn: integer("bonus_column").notNull().default(0),
     bonusDiagonal: integer("bonus_diagonal").notNull().default(0),
     bonusBlackout: integer("bonus_blackout").notNull().default(0),
+    /** Open boards: anyone with the link can view the board and add drops, without signing in. */
+    isOpen: boolean("is_open").notNull().default(false),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
@@ -140,6 +143,8 @@ export const bingoCompletions = pgTable(
     /** The member whose drop finished the tile, and on which RSN (unknown for completions before progress existed). */
     completedBy: uuid("completed_by").references(() => users.id, { onDelete: "set null" }),
     completedRsn: text("completed_rsn"),
+    /** Who finished it, as typed on an open board (no account). */
+    completedByName: text("completed_by_name"),
   },
   (t) => [unique("bingo_completions_once").on(t.teamId, t.tileId)],
 );
@@ -164,6 +169,8 @@ export const bingoTileProgress = pgTable(
     /** Who got the drop. Null only if that member later deleted their data. */
     obtainedBy: uuid("obtained_by").references(() => users.id, { onDelete: "set null" }),
     obtainedRsn: text("obtained_rsn"),
+    /** Who got it, as typed on an open board (no account). */
+    obtainedByName: text("obtained_by_name"),
     source: completionSource("source").notNull().default("admin"),
     /** The admin who added it; null for Dink. */
     addedBy: uuid("added_by").references(() => users.id, { onDelete: "set null" }),
