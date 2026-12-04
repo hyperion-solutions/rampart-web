@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { ItemIcon, type PickedItem } from "@/app/_components/item-picker";
 import { addDropAction, addOpenDropAction, undoLastDropAction } from "../actions";
 import { DropScreenshot } from "@/app/_components/drop-screenshot";
@@ -193,16 +193,20 @@ export function BoardView({
   );
 }
 
-const linkify = (note: string) =>
-  note.split(/(https?:\/\/\S+)/).map((part, i) =>
-    /^https?:\/\/\S+$/.test(part) ? (
-      <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="break-all text-brass hover:text-limestone">
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  );
+const URL_PATTERN = /https?:\/\/\S+/g;
+const linkClass = "text-brass underline hover:text-limestone";
+
+/** Splits a note into its links and the text around them, so links can hang off a label instead of showing raw. */
+const splitNote = (note: string) => ({
+  links: note.match(URL_PATTERN) ?? [],
+  text: note.replace(URL_PATTERN, " ").replace(/\s+/g, " ").trim(),
+});
+
+const ExternalLink = ({ href, children }: { href: string; children: ReactNode }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+    {children}
+  </a>
+);
 
 const who = (name: string | null, rsn: string | null) =>
   name ? (rsn && rsn !== name ? `${name} (${rsn})` : name) : rsn ?? "A former member";
@@ -351,24 +355,38 @@ function TileDetails({
 
           {state.entries.length > 0 && (
             <ul className="space-y-1.5">
-              {state.entries.map((e) => (
-                <li key={e.id} className="bg-obsidian/60 px-2 py-1.5 text-shadow-pixel">
-                  <span className="font-pixel text-pixel text-limestone">{who(e.obtainedByName, e.obtainedRsn)}</span>{" "}
-                  <span className="text-steel">
-                    got {e.amount > 1 ? `${e.amount}× ` : ""}
-                    {e.itemName ?? "it"} · {e.source === "dink" ? "Dink" : e.source === "open" ? "added on the open board" : `added by ${e.addedByName ?? "an admin"}${e.addedByCaptain ? " (captain)" : ""}`} ·{" "}
-                    {new Date(e.addedAt).toLocaleString()}
-                  </span>
-                  {e.note && <span className="block text-steel">{linkify(e.note)}</span>}
-                  {e.screenshotUrl && e.thumbnailUrl && (
-                    <DropScreenshot
-                      url={e.screenshotUrl}
-                      thumbnailUrl={e.thumbnailUrl}
-                      label={`${who(e.obtainedByName, e.obtainedRsn)}: ${e.itemName ?? tile.name}`}
-                    />
-                  )}
-                </li>
-              ))}
+              {state.entries.map((e) => {
+                const { links, text } = splitNote(e.note ?? "");
+                const [first, ...more] = links;
+                return (
+                  <li key={e.id} className="bg-obsidian/60 px-2 py-1.5 text-shadow-pixel">
+                    <span className="font-pixel text-pixel text-limestone">{who(e.obtainedByName, e.obtainedRsn)}</span>{" "}
+                    <span className="text-steel">
+                      got {e.amount > 1 ? `${e.amount}× ` : ""}
+                      {first ? <ExternalLink href={first}>{e.itemName ?? "it"}</ExternalLink> : e.itemName ?? "it"} · {e.source === "dink" ? "Dink" : e.source === "open" ? "added on the open board" : `added by ${e.addedByName ?? "an admin"}${e.addedByCaptain ? " (captain)" : ""}`} ·{" "}
+                      {new Date(e.addedAt).toLocaleString()}
+                    </span>
+                    {(text || more.length > 0) && (
+                      <span className="block text-steel">
+                        {text}
+                        {more.map((href, i) => (
+                          <span key={href + i}>
+                            {text || i > 0 ? " · " : ""}
+                            <ExternalLink href={href}>Link {i + 2}</ExternalLink>
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                    {e.screenshotUrl && e.thumbnailUrl && (
+                      <DropScreenshot
+                        url={e.screenshotUrl}
+                        thumbnailUrl={e.thumbnailUrl}
+                        label={`${who(e.obtainedByName, e.obtainedRsn)}: ${e.itemName ?? tile.name}`}
+                      />
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
 
