@@ -117,7 +117,7 @@ export function BoardView({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div ref={gridRef} className="grid gap-2" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}>
+      <div ref={gridRef} className="grid content-start gap-2 self-start" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}>
         {Array.from({ length: size * size }, (_, i) => {
           const tile = byPosition.get(`${Math.floor(i / size)}:${i % size}`);
           if (!tile) return <div key={i} className="aspect-square bg-obsidian/40" aria-hidden />;
@@ -163,7 +163,7 @@ export function BoardView({
         })}
       </div>
 
-      <div ref={panelRef} className="pixel-box h-fit p-5">
+      <div ref={panelRef} className="pixel-box h-fit p-5 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
         {open ? (
           <TileDetails
             key={open.id}
