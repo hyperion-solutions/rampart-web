@@ -23,6 +23,7 @@ export interface ViewTile {
 export interface ViewEntry {
   readonly id: string;
   readonly amount: number;
+  readonly itemId: number | null;
   readonly itemName: string | null;
   readonly obtainedByName: string | null;
   readonly obtainedRsn: string | null;
@@ -313,12 +314,19 @@ function TileDetails({
           <ul className="mt-1 space-y-1">
             {tile.items.map((item) => {
               const have = all && team !== null && (state.complete || state.obtainedItemIds.includes(item.id));
+              // Each added drop counts once: on mixed tiles the last one is set to what's left.
+              const drops = state.entries.filter((e) => e.itemId === item.id).length;
               return (
                 <li key={item.id} className="flex items-center gap-2">
                   <ItemIcon item={item} />
                   <span className={`font-pixel text-pixel text-shadow-pixel ${have ? "text-gain" : "text-limestone"}`}>
                     {item.name}
                   </span>
+                  {drops > 0 && (
+                    <span className={`font-pixel text-pixel text-shadow-pixel ${all ? "text-steel" : "ml-auto text-brass"}`}>
+                      ×{drops}
+                    </span>
+                  )}
                   {all && team && (
                     <span className={`ml-auto font-pixel text-pixel text-shadow-pixel ${have ? "text-gain" : "text-steel"}`}>
                       {have ? "✓" : "needed"}
