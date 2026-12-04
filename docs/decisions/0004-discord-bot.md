@@ -28,7 +28,7 @@ A Rampart Discord bot (application in the Discord developer portal, token in Ver
 - **Images on the site:** ~~shown from Discord messages~~. Replaced by 0005: the site stores resized screenshots itself, and the bot posts that stored image.
 - **Failure is safe:** if Discord is down or the bot lacks a permission, the drop still counts; posting is retried or skipped and logged.
 
-Permissions: Manage Channels, View Channels, Send Messages, Attach Files, Read Message History. The bot only acts in the Rampart server (`site.discordGuildId`).
+Permissions: Manage Roles, Manage Channels, View Channels, Send Messages, Attach Files, Read Message History (invite permissions integer `268536848`). Manage Roles is what lets the bot set who can see each team channel; Discord requires it to edit a channel's permission overwrites. The bot uses the channels and servers it is given and never assumes one server (0008), but for now it acts only in the Rampart server (`site.discordGuildId`).
 
 ## Consequences
 
