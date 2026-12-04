@@ -13,6 +13,7 @@ import type { CompletionSource } from "../domain/completion";
 import type { ScreenshotIndex } from "../domain/screenshot-index";
 import type { ScreenshotStore } from "../domain/screenshot-store";
 import { type Actor, canEditTeamProgress } from "../domain/team";
+import { MISSING_SCREENSHOT_LINK, hasDiscordMessageLink } from "../domain/screenshot-link";
 import { fail, ok, type Result } from "./board-result";
 
 /** Longest "who got it" name on open boards (OSRS names are 12 characters; leave room for notes like "Bob (alt)"). */
@@ -71,6 +72,7 @@ export class AddTileProgress {
     }
     const typedName = input.obtainedByName?.trim().slice(0, MAX_NAME) ?? "";
     if (open && typedName.length === 0) return fail("Type who got the drop.");
+    if (open && !hasDiscordMessageLink(input.note)) return fail(MISSING_SCREENSHOT_LINK);
 
     const [tiles, teams, members] = await Promise.all([
       this.tiles.listForBoard(input.boardId),
