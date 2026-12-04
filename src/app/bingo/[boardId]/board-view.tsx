@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition, type ReactNode } from "reac
 import { ItemIcon, type PickedItem } from "@/app/_components/item-picker";
 import { addDropAction, addOpenDropAction, undoLastDropAction } from "../actions";
 import { DropScreenshot } from "@/app/_components/drop-screenshot";
+import { hasDiscordMessageLink } from "@/modules/bingo/domain/screenshot-link";
 
 export interface ViewTile {
   readonly id: string;
@@ -263,6 +264,7 @@ function TileDetails({
     ? missing.some((i) => String(i.id) === itemId)
     : tile.quantity === 1 || (Number(amount) >= 1 && Number(amount) <= remaining);
   const [note, setNote] = useState("");
+  const linkValid = hasDiscordMessageLink(note);
   const [name, setName] = useState("");
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {
@@ -455,16 +457,25 @@ function TileDetails({
                       </span>
                     </label>
                   )}
-                  <input
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    maxLength={300}
-                    placeholder={openBoard ? "Discord link to the screenshot" : "Note, e.g. link to the Discord screenshot"}
-                    className={`${inputClass} font-body`}
-                  />
+                  <label className="block">
+                    <input
+                      value={note}
+                      onChange={(e) => setNote(e.target.value)}
+                      maxLength={300}
+                      aria-label={openBoard ? "Discord link to the screenshot" : "Note"}
+                      placeholder={openBoard ? "Discord link to the screenshot" : "Note, e.g. link to the Discord screenshot"}
+                      className={`${inputClass} font-body`}
+                    />
+                    {openBoard && !linkValid && (
+                      <span className="mt-1 block text-steel text-shadow-pixel">
+                        {note.trim() === "" ? "Required." : "That isn't a Discord message link."} Right-click your
+                        screenshot in Discord (on phone, press and hold) and pick Copy Message Link.
+                      </span>
+                    )}
+                  </label>
                   <button
                     type="button"
-                    disabled={pending || !amountValid || (openBoard && name.trim().length === 0)}
+                    disabled={pending || !amountValid || (openBoard && (name.trim().length === 0 || !linkValid))}
                     onClick={addDrop}
                     className="pixel-btn bg-gain text-obsidian [text-shadow:none] disabled:opacity-60"
                   >
