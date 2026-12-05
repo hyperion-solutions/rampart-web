@@ -4,7 +4,7 @@ export interface DropperRank {
   /** As the name was first written. */
   readonly name: string;
   readonly drops: number;
-  /** 1 for the most drops; people with the same count share a rank (1, 2, 2, 4). */
+  /** 1 for the most drops; people with the same count share a rank, and the next count is the next rank (1, 2, 2, 3). */
   readonly rank: number;
 }
 
@@ -24,5 +24,6 @@ export function rankDroppers(
     counts.set(key, { ...current, drops: current.drops + e.drops });
   }
   const sorted = [...counts.values()].sort((a, b) => b.drops - a.drops || a.name.localeCompare(b.name));
-  return sorted.map((c) => ({ ...c, rank: 1 + sorted.filter((o) => o.drops > c.drops).length }));
+  const levels = [...new Set(sorted.map((c) => c.drops))];
+  return sorted.map((c) => ({ ...c, rank: levels.indexOf(c.drops) + 1 }));
 }
