@@ -167,31 +167,34 @@ export function BoardView({
         })}
       </div>
 
-      <div ref={panelRef} className="pixel-box h-fit p-5 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
-        {open ? (
-          <TileDetails
-            key={open.id}
-            boardId={boardId}
-            tile={open}
-            team={team}
-            state={states[open.id] ?? EMPTY}
-            members={members}
-            canEdit={canEdit}
-            openBoard={openBoard}
-            notStartedYet={notStartedYet}
-            onClose={() => setOpenId(null)}
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-3 py-2 text-center">
-            {/* Someone throwing darts while nothing is picked. OSRS Wiki animation (Dart_animation.gif),
-                game art © Jagex; resized to WebP, still frame for reduced motion. */}
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcSet="/sprites/dart-still.png" />
-              <img src="/sprites/dart.webp" alt="" width={80} height={150} className="block" />
-            </picture>
-            <p className="text-steel text-shadow-pixel">Click a tile to see what it needs.</p>
-          </div>
-        )}
+      {/* On wide screens the panel is exactly as tall as the board: it doesn't add height, and scrolls inside. */}
+      <div className="lg:relative">
+        <div ref={panelRef} className="pixel-box h-fit p-5 lg:absolute lg:inset-x-0 lg:top-0 lg:max-h-full lg:overflow-y-auto">
+          {open ? (
+            <TileDetails
+              key={open.id}
+              boardId={boardId}
+              tile={open}
+              team={team}
+              state={states[open.id] ?? EMPTY}
+              members={members}
+              canEdit={canEdit}
+              openBoard={openBoard}
+              notStartedYet={notStartedYet}
+              onClose={() => setOpenId(null)}
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-3 py-2 text-center">
+              {/* Someone throwing darts while nothing is picked. OSRS Wiki animation (Dart_animation.gif),
+                  game art © Jagex; resized to WebP, still frame for reduced motion. */}
+              <picture>
+                <source media="(prefers-reduced-motion: reduce)" srcSet="/sprites/dart-still.png" />
+                <img src="/sprites/dart.webp" alt="" width={80} height={150} className="block" />
+              </picture>
+              <p className="text-steel text-shadow-pixel">Click a tile to see what it needs.</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
