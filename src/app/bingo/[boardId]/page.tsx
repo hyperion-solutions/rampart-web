@@ -12,6 +12,7 @@ import type { CompletedLines, TeamScore } from "@/modules/bingo/domain/completio
 import { LiveRefresh } from "./live-refresh";
 import { tileProgress } from "@/modules/bingo/domain/progress";
 import { rankDroppers } from "@/modules/bingo/domain/drop-ranking";
+import { dropCounts } from "@/modules/bingo/domain/drop-count";
 import { DropsLeaderboard } from "./drops-leaderboard";
 import { BoardView, type ViewTileState } from "./board-view";
 
@@ -67,7 +68,13 @@ export default async function BingoBoardPage({
   const selectedTeam =
     teams.find((t) => t.id === teamParam) ?? teams.find((t) => t.id === myTeamId) ?? scores[0]?.team ?? null;
 
-  const droppers = rankDroppers(progress);
+  // How many drops each entry stands for, worked out per team and tile.
+  const drops = new Map(
+    tiles.flatMap((t) =>
+      teams.flatMap((team) => [...dropCounts(t, progress.filter((p) => p.teamId === team.id && p.tileId === t.id))]),
+    ),
+  );
+  const droppers = rankDroppers(progress.map((p) => ({ ...p, drops: drops.get(p.id) ?? p.amount })));
 
   const itemIds = tiles.flatMap((t) => [...t.itemIds, ...(t.iconItemId === null ? [] : [t.iconItemId])]);
   const items = new Map((await container.getItems.execute(itemIds)).map((i) => [i.id, i]));
@@ -88,6 +95,7 @@ export default async function BingoBoardPage({
           entries: entries.map((e) => ({
             id: e.id,
             amount: e.amount,
+            drops: drops.get(e.id) ?? e.amount,
             itemId: e.itemId,
             itemName: e.itemId !== null ? (items.get(e.itemId)?.name ?? null) : null,
             obtainedByName: e.obtainedByName,

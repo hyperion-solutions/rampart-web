@@ -24,6 +24,8 @@ export interface ViewTile {
 export interface ViewEntry {
   readonly id: string;
   readonly amount: number;
+  /** How many drops it stands for: the amount, except 1 for the entry that finishes a mixed tile. */
+  readonly drops: number;
   readonly itemId: number | null;
   readonly itemName: string | null;
   readonly obtainedByName: string | null;
@@ -316,8 +318,7 @@ function TileDetails({
           <ul className="mt-1 space-y-1">
             {tile.items.map((item) => {
               const have = all && team !== null && (state.complete || state.obtainedItemIds.includes(item.id));
-              // Each added drop counts once: on mixed tiles the last one is set to what's left.
-              const drops = state.entries.filter((e) => e.itemId === item.id).length;
+              const drops = state.entries.filter((e) => e.itemId === item.id).reduce((sum, e) => sum + e.drops, 0);
               return (
                 <li key={item.id} className="flex items-center gap-2">
                   <ItemIcon item={item} />
