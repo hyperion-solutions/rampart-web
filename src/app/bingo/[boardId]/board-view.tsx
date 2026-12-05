@@ -167,7 +167,7 @@ export function BoardView({
         })}
       </div>
 
-      <div ref={panelRef} className="pixel-box h-fit p-5 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+      <div ref={panelRef} className="pixel-box h-fit p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
         {open ? (
           <TileDetails
             key={open.id}
