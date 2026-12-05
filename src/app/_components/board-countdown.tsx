@@ -39,7 +39,7 @@ export function BoardCountdown({
     return (
       <p
         suppressHydrationWarning
-        className={`pixel-box px-6 py-4 text-center font-quill text-pixel-2x text-shadow-pixel ${TONE[countdown.tone]}`}
+        className={`font-quill text-pixel-2x text-shadow-pixel ${TONE[countdown.tone]}`}
       >
         {countdown.text}
       </p>
