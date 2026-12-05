@@ -11,8 +11,8 @@ import { AUTO_FINISH_AFTER_HOURS, hasEnded } from "@/modules/bingo/domain/board"
 import type { CompletedLines, TeamScore } from "@/modules/bingo/domain/completion";
 import { LiveRefresh } from "./live-refresh";
 import { tileProgress } from "@/modules/bingo/domain/progress";
-import { findMvp } from "@/modules/bingo/domain/mvp";
-import { PixelCrown } from "@/app/_components/pixel-crown";
+import { rankDroppers } from "@/modules/bingo/domain/drop-ranking";
+import { DropsLeaderboard } from "./drops-leaderboard";
 import { BoardView, type ViewTileState } from "./board-view";
 
 export const metadata = { title: "Bingo board | Rampart" };
@@ -67,7 +67,7 @@ export default async function BingoBoardPage({
   const selectedTeam =
     teams.find((t) => t.id === teamParam) ?? teams.find((t) => t.id === myTeamId) ?? scores[0]?.team ?? null;
 
-  const mvp = findMvp(progress);
+  const droppers = rankDroppers(progress);
 
   const itemIds = tiles.flatMap((t) => [...t.itemIds, ...(t.iconItemId === null ? [] : [t.iconItemId])]);
   const items = new Map((await container.getItems.execute(itemIds)).map((i) => [i.id, i]));
@@ -207,15 +207,9 @@ export default async function BingoBoardPage({
             ))}
           </ol>
         )}
-        {mvp && (
-          <p className="mt-3 flex items-center gap-2 border-t-4 border-obsidian px-2 pt-3 font-pixel text-pixel text-shadow-pixel">
-            <PixelCrown />
-            <span className="text-brass">MVP:</span>
-            <span className="text-limestone">{mvp.names.join(", ")}</span>
-            <span className="text-steel">· {plural(mvp.drops, "drop")}</span>
-          </p>
-        )}
       </div>
+
+      <DropsLeaderboard ranking={droppers} />
 
       <div className="space-y-3">
         {selectedTeam && (
