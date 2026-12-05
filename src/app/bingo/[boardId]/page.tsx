@@ -127,6 +127,8 @@ export default async function BingoBoardPage({
   // Live boards update themselves as drops come in (from Dink or added by hand).
   const version = board.status === "live" ? await container.bingo.getBoardVersion.execute(board.id, { includeDrafts: isAdmin, signedIn: user !== null }) : null;
 
+  const soloScore = scores.length === 1 ? scores[0] : undefined;
+
   return (
     <section className="mx-auto max-w-6xl space-y-8">
       {version && <LiveRefresh boardId={board.id} version={version} />}
@@ -136,13 +138,7 @@ export default async function BingoBoardPage({
           title={board.title}
           note={`${board.status === "live" ? "Live" : board.status === "finished" ? "Finished" : "Draft (admins only)"}: ${board.size}×${board.size}, ${formatDateTime(board.startsAt)} to ${formatDateTime(board.endsAt)}`}
         />
-        {board.isOpen && board.status === "live" && (
-          <p className="mb-2 text-steel text-shadow-pixel">
-            Open board: anyone with this link can add drops. Click a tile, type who got it, and paste the Discord link to
-            the screenshot.
-          </p>
-        )}
-        <div>
+        <div className="mb-3">
           <BoardCountdown
             variant="title"
             startsAt={board.startsAt.toISOString()}
@@ -150,6 +146,12 @@ export default async function BingoBoardPage({
             status={board.status}
           />
         </div>
+        {board.isOpen && board.status === "live" && (
+          <p className="text-steel text-shadow-pixel">
+            Open board: anyone with this link can add drops. Click a tile, type who got it, and paste the Discord link to
+            the screenshot.
+          </p>
+        )}
         {board.bonuses.row + board.bonuses.column + board.bonuses.diagonal + board.bonuses.blackout > 0 && (
           <p className="mt-2 font-pixel text-pixel text-brass text-shadow-pixel">
             Bonuses:{" "}
@@ -171,14 +173,10 @@ export default async function BingoBoardPage({
           </p>
         )}
         {board.status === "finished" && <Results scores={scores} />}
-        {board.rules && (
-          <details className="pixel-box mt-4 p-4">
-            <summary className="cursor-pointer font-pixel text-pixel text-brass text-shadow-pixel">Rules</summary>
-            <p className="mt-2 whitespace-pre-line text-steel text-shadow-pixel">{board.rules}</p>
-          </details>
-        )}
       </div>
 
+      {/* One team: its score is the line above the board. Several: pick a team here. */}
+      {scores.length !== 1 && (
       <div className="pixel-box p-5">
         <h2 className="mb-3 font-pixel text-pixel text-brass text-shadow-pixel">Scoreboard</h2>
         {scores.length === 0 ? (
@@ -216,13 +214,28 @@ export default async function BingoBoardPage({
           </ol>
         )}
       </div>
-
-      <DropsLeaderboard ranking={droppers} />
+      )}
 
       <div className="space-y-3">
         {selectedTeam && (
-          <p className="font-pixel text-pixel text-limestone text-shadow-pixel">
-            Showing <span className="text-brass">{selectedTeam.name}</span>
+          <p className="flex flex-wrap items-center gap-x-2 font-pixel text-pixel text-limestone text-shadow-pixel">
+            {soloScore ? (
+              <>
+                <span className={`size-4 border-2 border-black ${teamSwatch(soloScore.team.colour)}`} aria-hidden />
+                <span className="text-brass">{soloScore.team.name}</span>
+                <span className="text-gain">
+                  {soloScore.points} / {maxPoints} points
+                </span>
+                <span className="text-steel">
+                  {plural(soloScore.tilesCompleted, "tile")}
+                  {soloScore.bonusPoints > 0 && `, ${soloScore.bonusPoints} bonus (${describeLines(soloScore.lines)})`}
+                </span>
+              </>
+            ) : (
+              <span>
+                Showing <span className="text-brass">{selectedTeam.name}</span>
+              </span>
+            )}
             {selectedTeam.captainUserId && (
               <span className="text-limestone">
                 {" "}
@@ -269,6 +282,15 @@ export default async function BingoBoardPage({
         />
       </div>
 
+      <DropsLeaderboard ranking={droppers} />
+
+      {board.rules && (
+        <details className="pixel-box p-4">
+          <summary className="cursor-pointer font-pixel text-pixel text-brass text-shadow-pixel">Rules</summary>
+          <p className="mt-2 whitespace-pre-line text-steel text-shadow-pixel">{board.rules}</p>
+        </details>
+      )}
+
       {isAdmin && (
         <p className="text-steel text-shadow-pixel">
           Admin:{" "}
@@ -278,7 +300,7 @@ export default async function BingoBoardPage({
           {board.status === "live" && board.startsAt > new Date()
             ? `. Drops can be added once it starts (${formatDateTime(board.startsAt)}).`
             : board.status === "live"
-              ? ". Pick a team on the scoreboard, then click a tile to add a drop."
+              ? soloScore ? ". Click a tile to add a drop." : ". Pick a team on the scoreboard, then click a tile to add a drop."
               : "."}
         </p>
       )}
