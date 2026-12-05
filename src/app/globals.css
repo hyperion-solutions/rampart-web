@@ -170,3 +170,37 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .storm-cloud, .storm-bolt, .storm-flash { animation: none; }
 }
+
+/*
+ * The rampart (Drops box): pixel stone and battlements for the top droppers' towers.
+ * Blocks are mortar-coloured with granite joints, offset every other course like brickwork.
+ */
+.stone {
+  background-color: var(--color-mortar);
+  background-image:
+    linear-gradient(var(--color-granite) 2px, transparent 2px),
+    conic-gradient(at 2px 12px, transparent 75%, var(--color-granite) 0),
+    conic-gradient(at 2px 12px, transparent 75%, var(--color-granite) 0);
+  background-size: 100% 12px, 24px 24px, 24px 24px;
+  background-position: 0 0, 0 0, 12px 12px;
+  box-shadow: inset 2px 0 0 rgb(154 164 177 / 0.35), inset -4px 0 0 rgb(5 7 11 / 0.45);
+}
+/* Square merlons along the top edge. */
+.battlements {
+  height: 10px;
+  background-image: linear-gradient(90deg, var(--color-mortar) 50%, transparent 50%);
+  background-size: 20px 100%;
+  box-shadow: inset 0 2px 0 rgb(154 164 177 / 0.35);
+}
+/* Hard black outline around a tower's whole silhouette, merlons included. */
+.outline-pixel {
+  filter: drop-shadow(2px 0 0 black) drop-shadow(-2px 0 0 black) drop-shadow(0 -2px 0 black) drop-shadow(0 2px 0 black);
+}
+/* The banner on the MVP's tower flaps in two hard steps. Still for reduced motion. */
+@keyframes banner-flap {
+  50% { transform: scaleY(0.8) skewY(-8deg); }
+}
+.banner-flap { transform-origin: left center; animation: banner-flap 1.4s steps(1, end) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .banner-flap { animation: none; }
+}
