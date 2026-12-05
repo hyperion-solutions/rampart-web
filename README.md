@@ -42,6 +42,14 @@ Members sign in with Discord (Auth.js). Only members of the Rampart Discord serv
 - **Vercel variables:** `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET` and `AUTH_SECRET` in all environments. Use the **same** `AUTH_SECRET` in Production and Preview.
 - **Previews:** preview URLs change per deploy and can't all be registered with Discord, so Preview also sets `AUTH_REDIRECT_PROXY_URL=https://rampart-web-alpha.vercel.app/api/auth`. Production relays the Discord callback back to the preview.
 
+### Discord bot
+
+The bot posts bingo updates to Discord over the REST API (docs/decisions/0004-discord-bot.md). It's the bot user of the same Discord application used for sign-in.
+
+- **Token:** Discord developer portal → the app → Bot → Reset Token. Add it to Vercel as `DISCORD_BOT_TOKEN` (Production and Preview, sensitive). Without it, nothing is posted.
+- **Invite:** open `https://discord.com/oauth2/authorize?client_id=<AUTH_DISCORD_ID>&scope=bot&permissions=268536848` and pick the clan's server. That grants Manage Roles, Manage Channels, View Channels, Send Messages, Attach Files and Read Message History.
+- **Channel:** set `bingoChannelId` in `src/shared/config/site.ts`, then use **Send test message** on /admin/bingo.
+
 Before opening a pull request:
 
 ```bash

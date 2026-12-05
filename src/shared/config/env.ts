@@ -21,6 +21,11 @@ export const env = {
    * the SDK authenticates with the function's Vercel OIDC token. Unset: screenshots are not stored.
    */
   blobStoreId: process.env.BLOB_STORE_ID,
+  /**
+   * Discord bot token (docs/decisions/0004-discord-bot.md). Sensitive: Production and Preview only.
+   * Unset: the bot is off and nothing is posted to Discord.
+   */
+  discordBotToken: process.env.DISCORD_BOT_TOKEN,
   /** Preview deploys only: production auth URL that relays Discord sign-ins back to the preview. */
   authRedirectProxyUrl: process.env.AUTH_REDIRECT_PROXY_URL,
 };
