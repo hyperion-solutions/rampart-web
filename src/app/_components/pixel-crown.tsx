@@ -1,10 +1,10 @@
 /** A small 8-bit crown (brass, with a hard shadow), for the board's MVP. */
-export function PixelCrown({ className = "" }: { readonly className?: string }) {
+export function PixelCrown({ scale = 2, className = "" }: { readonly scale?: number; readonly className?: string }) {
   return (
     <svg
       viewBox="0 0 9 7"
-      width={18}
-      height={14}
+      width={9 * scale}
+      height={7 * scale}
       shapeRendering="crispEdges"
       aria-hidden
       className={`inline-block shrink-0 drop-shadow-[2px_2px_0_black] ${className}`}
