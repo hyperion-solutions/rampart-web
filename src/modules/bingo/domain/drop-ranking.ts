@@ -9,18 +9,19 @@ export interface DropperRank {
 }
 
 /**
- * Everyone who got a drop, most drops first (ties by name). Each entry counts once, whatever its
- * amount: on mixed tiles the last entry is set to what's left (e.g. 95), which isn't 95 drops.
- * Names are matched ignoring case and extra spaces.
+ * Everyone who got a drop, most drops first (ties by name). `drops` is how many drops each entry
+ * stands for (see dropCounts). Names are matched ignoring case and extra spaces.
  */
-export function rankDroppers(entries: readonly Pick<ProgressEntry, "obtainedByName" | "obtainedRsn">[]): DropperRank[] {
+export function rankDroppers(
+  entries: readonly (Pick<ProgressEntry, "obtainedByName" | "obtainedRsn"> & { readonly drops: number })[],
+): DropperRank[] {
   const counts = new Map<string, { name: string; drops: number }>();
   for (const e of entries) {
     const name = (e.obtainedByName ?? e.obtainedRsn)?.replace(/\s+/g, " ").trim();
     if (!name) continue;
     const key = name.toLowerCase();
     const current = counts.get(key) ?? { name, drops: 0 };
-    counts.set(key, { ...current, drops: current.drops + 1 });
+    counts.set(key, { ...current, drops: current.drops + e.drops });
   }
   const sorted = [...counts.values()].sort((a, b) => b.drops - a.drops || a.name.localeCompare(b.name));
   return sorted.map((c) => ({ ...c, rank: 1 + sorted.filter((o) => o.drops > c.drops).length }));
