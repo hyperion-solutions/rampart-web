@@ -279,6 +279,7 @@ export default async function BingoBoardPage({
               const item = items.get(id);
               return item ? [item] : [];
             }),
+            itemsPerDrop: t.itemsPerDrop,
           }))}
         />
       </div>
