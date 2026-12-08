@@ -6,6 +6,7 @@ import { ItemIcon, type PickedItem } from "@/app/_components/item-picker";
 import { addDropAction, addOpenDropAction, undoLastDropAction } from "../actions";
 import { DropScreenshot } from "@/app/_components/drop-screenshot";
 import { hasDiscordMessageLink } from "@/modules/bingo/domain/screenshot-link";
+import { UndoDropDialog, type UndoTarget } from "./undo-drop-dialog";
 
 export interface ViewTile {
   readonly id: string;
@@ -271,6 +272,8 @@ function TileDetails({
   const [note, setNote] = useState("");
   const linkValid = hasDiscordMessageLink(note);
   const [name, setName] = useState("");
+  const [confirmingUndo, setConfirmingUndo] = useState(false);
+  const [undoError, setUndoError] = useState<string | null>(null);
 
   function run(action: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) {
     setError(null);
@@ -300,6 +303,20 @@ function TileDetails({
       },
     );
   }
+
+  function undo() {
+    if (!team) return;
+    setUndoError(null);
+    startTransition(async () => {
+      const result = await undoLastDropAction(boardId, team.id, tile.id);
+      if (result.ok) {
+        setConfirmingUndo(false);
+        router.refresh();
+      } else setUndoError(result.error ?? "Something went wrong.");
+    });
+  }
+
+  const undoTarget: UndoTarget | null = confirmingUndo && team ? describeUndo(tile, state, team.name) : null;
 
   return (
     <div className="space-y-3">
@@ -502,15 +519,66 @@ function TileDetails({
             <button
               type="button"
               disabled={pending}
-              onClick={() => run(() => undoLastDropAction(boardId, team.id, tile.id))}
+              onClick={() => {
+                setUndoError(null);
+                setConfirmingUndo(true);
+              }}
               className="block font-pixel text-pixel text-steel hover:text-banner"
             >
-              {pending ? "Undoing..." : state.entries.length > 0 ? "Undo last drop" : "Undo completion"}
+              {state.entries.length > 0 ? "Undo last drop" : "Undo completion"}
             </button>
           )}
+          <UndoDropDialog
+            target={undoTarget}
+            pending={pending}
+            error={undoError}
+            onConfirm={undo}
+            onCancel={() => setConfirmingUndo(false)}
+          />
         </div>
       )}
       {error && <p className="bg-banner/30 px-3 py-2 text-limestone text-shadow-pixel">{error}</p>}
     </div>
   );
+}
+
+/** What undoing would remove on this tile, and what it means for the team, for the confirmation. */
+function describeUndo(tile: ViewTile, state: ViewTileState, teamName: string): UndoTarget {
+  const target = targetOf(tile);
+  const last = state.entries.at(-1);
+  if (!last) {
+    return {
+      kind: "completion",
+      icon: tile.icon,
+      headline: `${teamName} completed ${tile.name}`,
+      detail: state.completedAt ? new Date(state.completedAt).toLocaleString() : null,
+      outcome: `The tile reopens and ${teamName} loses its ${tile.points} points.`,
+      fromDink: false,
+      hasScreenshot: false,
+    };
+  }
+
+  const rest = state.entries.slice(0, -1);
+  const doneAfter =
+    tile.rule === "all"
+      ? new Set(rest.map((e) => e.itemId).filter((id) => tile.items.some((i) => i.id === id))).size
+      : Math.max(0, state.done - last.drops);
+  const reopens = state.complete && doneAfter < target;
+  const progress = target > 1 ? `${teamName} goes back to ${doneAfter}/${target}` : null;
+  const outcome = reopens
+    ? `${progress ? `${progress}, the` : "The"} tile reopens and ${teamName} loses its ${tile.points} points.`
+    : progress
+      ? `${progress}.`
+      : "The drop is removed.";
+  const source = last.source === "dink" ? "Dink" : last.source === "open" ? "Added on the open board" : `Added by ${last.addedByName ?? "an admin"}`;
+
+  return {
+    kind: "drop",
+    icon: tile.items.find((i) => i.id === last.itemId) ?? tile.icon,
+    headline: `${who(last.obtainedByName, last.obtainedRsn)} got ${last.amount > 1 ? `${last.amount}× ` : ""}${last.itemName ?? tile.name}`,
+    detail: `${source}, ${new Date(last.addedAt).toLocaleString()}`,
+    outcome,
+    fromDink: last.source === "dink",
+    hasScreenshot: last.screenshotUrl !== null,
+  };
 }
