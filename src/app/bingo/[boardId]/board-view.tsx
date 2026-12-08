@@ -142,7 +142,7 @@ export function BoardView({
                 state.complete
                   ? `bg-gain/25 ${glowing ? "line-glow shadow-brass" : "shadow-gain"}`
                   : "bg-keep shadow-mortar hover:shadow-rune"
-              } ${openId === tile.id ? "outline-4 outline-brass" : ""}`}
+              } ${openId === tile.id ? "outline-4 outline-lightning" : ""}`}
             >
               {state.complete && (
                 <span className="absolute top-1 right-1.5 font-pixel text-pixel text-gain text-shadow-pixel" aria-hidden>
