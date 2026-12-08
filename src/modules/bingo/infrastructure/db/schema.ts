@@ -87,6 +87,8 @@ export const bingoTileItems = pgTable(
       .notNull()
       .references(() => bingoTiles.id, { onDelete: "cascade" }),
     itemId: integer("item_id").notNull(),
+    /** How many of the item one drop gives, e.g. 3 for Hueycoatl hides. Progress counts items; MVP counts drops. */
+    itemsPerDrop: integer("items_per_drop").notNull().default(1),
   },
   (t) => [primaryKey({ columns: [t.tileId, t.itemId] }), index("bingo_tile_items_item_id").on(t.itemId)],
 );

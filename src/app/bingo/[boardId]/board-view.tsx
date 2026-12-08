@@ -20,13 +20,17 @@ export interface ViewTile {
   readonly description: string | null;
   readonly icon: PickedItem | null;
   readonly items: readonly PickedItem[];
+  /** Items that drop in stacks, by item id: how many one drop gives (e.g. 3 Hueycoatl hides). */
+  readonly itemsPerDrop: Readonly<Record<number, number>>;
 }
 
 export interface ViewEntry {
   readonly id: string;
   readonly amount: number;
-  /** How many drops it stands for: the amount, except 1 for the entry that finishes a mixed tile. */
+  /** How many drops it stands for: the amount over the item's stack size (3 hides are 1 drop); 1 for the entry that finishes a mixed tile. */
   readonly drops: number;
+  /** How many items it stands for, for the tile's item list: the amount, except one stack for the entry that finishes a mixed tile. */
+  readonly items: number;
   readonly itemId: number | null;
   readonly itemName: string | null;
   readonly obtainedByName: string | null;
@@ -265,7 +269,9 @@ function TileDetails({
   );
   const [obtained, setObtained] = useState(choices[0]?.value ?? "");
   const [itemId, setItemId] = useState(all || tile.items.length === 1 ? String(missing[0]?.id ?? "") : "");
-  const [amount, setAmount] = useState("1");
+  const stackOf = (id: string) => tile.itemsPerDrop[Number(id)] ?? 1;
+  const [amount, setAmount] = useState(() => (all ? "1" : clampAmount(String(stackOf(itemId)), remaining)));
+  const stackedItem = tile.items.find((i) => String(i.id) === itemId && stackOf(itemId) > 1);
   const amountValid = all
     ? missing.some((i) => String(i.id) === itemId)
     : tile.quantity === 1 || (Number(amount) >= 1 && Number(amount) <= remaining);
@@ -297,7 +303,7 @@ function TileDetails({
           : addDropAction(boardId, team.id, tile.id, { ...common, obtainedBy: userId, obtainedRsn: rsn || null }),
       () => {
         setNote("");
-        setAmount("1");
+        setAmount(clampAmount(String(stackOf(itemId)), Math.max(1, remaining - Number(amount))));
         // Move to the next item still needed.
         if (all) setItemId(String(missing.find((i) => String(i.id) !== itemId)?.id ?? ""));
       },
@@ -338,7 +344,7 @@ function TileDetails({
           <ul className="mt-1 space-y-1">
             {tile.items.map((item) => {
               const have = all && team !== null && (state.complete || state.obtainedItemIds.includes(item.id));
-              const drops = state.entries.filter((e) => e.itemId === item.id).reduce((sum, e) => sum + e.drops, 0);
+              const drops = state.entries.filter((e) => e.itemId === item.id).reduce((sum, e) => sum + e.items, 0);
               return (
                 <li key={item.id} className="flex items-center gap-2">
                   <ItemIcon item={item} />
@@ -451,7 +457,15 @@ function TileDetails({
                   {tile.items.length > 1 && (
                     <label className="block">
                       <span className="font-pixel text-pixel text-limestone text-shadow-pixel">Which item</span>
-                      <select value={itemId} onChange={(e) => setItemId(e.target.value)} className={`mt-1 ${inputClass}`}>
+                      <select
+                        value={itemId}
+                        onChange={(e) => {
+                          setItemId(e.target.value);
+                          // Items that drop in stacks start at one stack, so a drop isn't added as a single item.
+                          if (!all && tile.quantity > 1) setAmount(clampAmount(String(stackOf(e.target.value)), remaining));
+                        }}
+                        className={`mt-1 ${inputClass}`}
+                      >
                         {!all && <option value="">Not specified</option>}
                         {missing.map((item) => (
                           <option key={item.id} value={item.id}>
@@ -473,6 +487,11 @@ function TileDetails({
                         onChange={(e) => setAmount(clampAmount(e.target.value, remaining))}
                         className={`mt-1 ${inputClass}`}
                       />
+                      {stackedItem && (
+                        <span className="mt-1 block text-limestone text-shadow-pixel">
+                          {stackedItem.name} drops {stackOf(itemId)} at a time: enter how many you got ({stackOf(itemId)} per drop).
+                        </span>
+                      )}
                       <span className="mt-1 block text-steel text-shadow-pixel">
                         {remaining === 1 ? "Only 1 left to complete it." : `1 to ${remaining} (what's left to complete it).`}
                       </span>
@@ -562,7 +581,7 @@ function describeUndo(tile: ViewTile, state: ViewTileState, teamName: string): U
   const doneAfter =
     tile.rule === "all"
       ? new Set(rest.map((e) => e.itemId).filter((id) => tile.items.some((i) => i.id === id))).size
-      : Math.max(0, state.done - last.drops);
+      : Math.min(target, rest.reduce((sum, e) => sum + e.amount, 0));
   const reopens = state.complete && doneAfter < target;
   const progress = target > 1 ? `${teamName} goes back to ${doneAfter}/${target}` : null;
   const outcome = reopens

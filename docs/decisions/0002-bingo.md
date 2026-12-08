@@ -15,7 +15,7 @@ Admins need to build boards from real OSRS items with their icons, including unt
 ### Bingo MVP (v0.3)
 
 - **Board:** title, rules text, square grid from 3×3 to 7×7 (default 5×5), start and end time; status draft → live → finished. Admins (Officer and above) create and manage boards; members never see drafts.
-- **Tile:** a position on the grid with a name, points, optional quantity ("x3") and description. Its items count in one of two ways (the tile's rule): **any of them** toward the quantity (the default), or **all of them**, each needed once (e.g. both crowns for a Twinflame; progress counts the distinct items). A tile with no items is a **text-only goal** (an item can still be picked just for its icon).
+- **Tile:** a position on the grid with a name, points, optional quantity ("x3") and description. Its items count in one of two ways (the tile's rule): **any of them** toward the quantity (the default), or **all of them**, each needed once (e.g. both crowns for a Twinflame; progress counts the distinct items). A tile with no items is a **text-only goal** (an item can still be picked just for its icon). Items that drop in stacks (e.g. 3 Hueycoatl hides) have an **items per drop** on the tile: the quantity and the How many field count items, while the MVP and the Drops box count drops (items over the stack size, at least 1).
 - **Team:** named, with members chosen only from site members with linked clan accounts; one team per member per board.
 - **Completion:** a team completes a tile once. In the MVP, admins mark tiles (from screenshots posted in Discord), with an optional note.
 - **Score:** the sum of a team's completed tiles. Every signed-in member sees every team's board and the scoreboard.
