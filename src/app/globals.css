@@ -43,7 +43,9 @@ body {
   -moz-osx-font-smoothing: unset;
   font-smooth: never;
 }
-:focus-visible { outline: 4px solid var(--color-brass); outline-offset: 4px; }
+/* Not on elements only focused by script (tabindex -1), such as <main> after the skip link or a closed dialog:
+   a brass frame around the whole page would look like a selection. */
+:focus-visible:not([tabindex="-1"]) { outline: 4px solid var(--color-brass); outline-offset: 4px; }
 /* Section title rule (SectionHeading): mortar bar on a black shadow, ending in a brass rivet. */
 .pixel-rule {
   height: 8px;
