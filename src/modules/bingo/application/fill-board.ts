@@ -47,6 +47,7 @@ export class FillBoardRandomly {
           description: null,
           iconItemId: item.id,
           itemIds: [item.id],
+          itemsPerDrop: {},
         });
       }),
     );

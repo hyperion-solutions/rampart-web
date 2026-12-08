@@ -68,13 +68,13 @@ export default async function BingoBoardPage({
   const selectedTeam =
     teams.find((t) => t.id === teamParam) ?? teams.find((t) => t.id === myTeamId) ?? scores[0]?.team ?? null;
 
-  // How many drops each entry stands for, worked out per team and tile.
-  const drops = new Map(
+  // How many drops (and items) each entry stands for, worked out per team and tile.
+  const counts = new Map(
     tiles.flatMap((t) =>
       teams.flatMap((team) => [...dropCounts(t, progress.filter((p) => p.teamId === team.id && p.tileId === t.id))]),
     ),
   );
-  const droppers = rankDroppers(progress.map((p) => ({ ...p, drops: drops.get(p.id) ?? p.amount })));
+  const droppers = rankDroppers(progress.map((p) => ({ ...p, drops: counts.get(p.id)?.drops ?? p.amount })));
 
   const itemIds = tiles.flatMap((t) => [...t.itemIds, ...(t.iconItemId === null ? [] : [t.iconItemId])]);
   const items = new Map((await container.getItems.execute(itemIds)).map((i) => [i.id, i]));
@@ -95,7 +95,8 @@ export default async function BingoBoardPage({
           entries: entries.map((e) => ({
             id: e.id,
             amount: e.amount,
-            drops: drops.get(e.id) ?? e.amount,
+            drops: counts.get(e.id)?.drops ?? e.amount,
+            items: counts.get(e.id)?.items ?? e.amount,
             itemId: e.itemId,
             itemName: e.itemId !== null ? (items.get(e.itemId)?.name ?? null) : null,
             obtainedByName: e.obtainedByName,

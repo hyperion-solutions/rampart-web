@@ -1,0 +1,1 @@
+ALTER TABLE "bingo_tile_items" ADD COLUMN "items_per_drop" integer DEFAULT 1 NOT NULL;

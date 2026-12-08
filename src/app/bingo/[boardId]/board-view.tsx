@@ -25,8 +25,10 @@ export interface ViewTile {
 export interface ViewEntry {
   readonly id: string;
   readonly amount: number;
-  /** How many drops it stands for: the amount, except 1 for the entry that finishes a mixed tile. */
+  /** How many drops it stands for: the amount over the item's stack size (3 hides are 1 drop); 1 for the entry that finishes a mixed tile. */
   readonly drops: number;
+  /** How many items it stands for, for the tile's item list: the amount, except one stack for the entry that finishes a mixed tile. */
+  readonly items: number;
   readonly itemId: number | null;
   readonly itemName: string | null;
   readonly obtainedByName: string | null;
@@ -338,7 +340,7 @@ function TileDetails({
           <ul className="mt-1 space-y-1">
             {tile.items.map((item) => {
               const have = all && team !== null && (state.complete || state.obtainedItemIds.includes(item.id));
-              const drops = state.entries.filter((e) => e.itemId === item.id).reduce((sum, e) => sum + e.drops, 0);
+              const drops = state.entries.filter((e) => e.itemId === item.id).reduce((sum, e) => sum + e.items, 0);
               return (
                 <li key={item.id} className="flex items-center gap-2">
                   <ItemIcon item={item} />
@@ -562,7 +564,7 @@ function describeUndo(tile: ViewTile, state: ViewTileState, teamName: string): U
   const doneAfter =
     tile.rule === "all"
       ? new Set(rest.map((e) => e.itemId).filter((id) => tile.items.some((i) => i.id === id))).size
-      : Math.max(0, state.done - last.drops);
+      : Math.min(target, rest.reduce((sum, e) => sum + e.amount, 0));
   const reopens = state.complete && doneAfter < target;
   const progress = target > 1 ? `${teamName} goes back to ${doneAfter}/${target}` : null;
   const outcome = reopens

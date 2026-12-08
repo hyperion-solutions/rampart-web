@@ -141,6 +141,7 @@ export default async function AdminBoardPage({ params }: { params: Promise<{ boa
             description: t.description,
             iconItemId: t.iconItemId,
             itemIds: t.itemIds,
+            itemsPerDrop: t.itemsPerDrop,
           }))}
         />
       </div>

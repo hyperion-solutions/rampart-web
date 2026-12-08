@@ -17,6 +17,8 @@ export interface EditorTile {
   readonly description: string | null;
   readonly iconItemId: number | null;
   readonly itemIds: readonly number[];
+  /** Items that drop in stacks: how many one drop gives. */
+  readonly itemsPerDrop: Readonly<Record<number, number>>;
 }
 
 type ItemsById = Readonly<Record<number, PickedItem>>;
@@ -283,6 +285,16 @@ function TilePanel({
   // "All of these" only makes sense with two or more items.
   const needsAll = rule === "all" && picked.length >= 2;
   const [description, setDescription] = useState(tile?.description ?? "");
+  // Typed values by item id; empty or 1 means the item drops one at a time.
+  const [perDrop, setPerDrop] = useState<Record<number, string>>(() =>
+    Object.fromEntries(Object.entries(tile?.itemsPerDrop ?? {}).map(([id, n]) => [id, String(n)])),
+  );
+  const stacked = Object.fromEntries(
+    picked.flatMap((i) => {
+      const n = Math.floor(Number(perDrop[i.id]));
+      return Number.isFinite(n) && n > 1 ? [[i.id, n]] : [];
+    }),
+  );
 
   function onItemsChange(next: PickedItem[]) {
     // The name follows the first item while it's the item's own name (or empty), like the icon does.
@@ -305,6 +317,7 @@ function TilePanel({
         description: description.trim() || null,
         iconItemId: icon[0]?.id ?? picked[0]?.id ?? null,
         itemIds: picked.map((i) => i.id),
+        itemsPerDrop: needsAll ? {} : stacked,
       });
       setMessage(result.ok ? { tone: "ok", text: "Saved." } : { tone: "warn", text: result.error });
       if (result.ok) {
@@ -375,6 +388,36 @@ function TilePanel({
               ))}
             </div>
           </fieldset>
+        )}
+
+        {!needsAll && picked.length > 0 && (
+          <details open={Object.keys(stacked).length > 0}>
+            <summary className="cursor-pointer font-pixel text-pixel text-limestone text-shadow-pixel">
+              Items that drop in stacks
+            </summary>
+            <p className="mt-1 text-steel text-shadow-pixel">
+              How many one drop gives, e.g. 3 for Hueycoatl hides. The quantity counts items; the Drops box counts drops.
+            </p>
+            <ul className="mt-2 space-y-1">
+              {picked.map((item) => (
+                <li key={item.id} className="flex items-center gap-2">
+                  <ItemIcon item={item} />
+                  <span className="min-w-0 flex-1 truncate font-pixel text-pixel text-limestone text-shadow-pixel">{item.name}</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={1000}
+                    inputMode="numeric"
+                    aria-label={`${item.name}: items per drop`}
+                    placeholder="1"
+                    value={perDrop[item.id] ?? ""}
+                    onChange={(e) => setPerDrop((p) => ({ ...p, [item.id]: e.target.value }))}
+                    className="block w-20 border-4 border-black bg-obsidian px-2 py-1 font-pixel text-pixel text-limestone outline-none focus:border-brass"
+                  />
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
 
         <div className="grid grid-cols-2 gap-3">

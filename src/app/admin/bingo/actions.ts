@@ -79,7 +79,10 @@ export async function saveTileAction(boardId: string, input: TileInput): Promise
     (input.description === null || typeof input.description === "string") &&
     (input.iconItemId === null || isInt(input.iconItemId)) &&
     Array.isArray(input.itemIds) &&
-    input.itemIds.every(isInt);
+    input.itemIds.every(isInt) &&
+    typeof input.itemsPerDrop === "object" &&
+    input.itemsPerDrop !== null &&
+    Object.entries(input.itemsPerDrop).every(([id, n]) => isInt(Number(id)) && isInt(n));
   if (!valid) return { ok: false, error: "That tile couldn't be read. Reload the page and try again." };
 
   const result = await container.bingo.saveTile.execute(boardId, {
@@ -92,6 +95,10 @@ export async function saveTileAction(boardId: string, input: TileInput): Promise
     description: input.description,
     iconItemId: input.iconItemId,
     itemIds: input.itemIds,
+    // Only listed items that drop in stacks are kept.
+    itemsPerDrop: Object.fromEntries(
+      Object.entries(input.itemsPerDrop).filter(([id, n]) => n > 1 && input.itemIds.includes(Number(id))),
+    ),
   });
   if (!result.ok) return { ok: false, error: result.error };
   revalidatePath(`/admin/bingo/${boardId}`);

@@ -10,7 +10,9 @@ type TileRow = typeof bingoTiles.$inferSelect;
 /** The column has a check constraint; anything else would be a bug, so fall back to the old behaviour. */
 const toRule = (value: string): TileRule => TILE_RULES.find((r) => r === value) ?? "any";
 
-const toTile = (r: TileRow, itemIds: number[]): Tile => ({
+type TileItemRow = typeof bingoTileItems.$inferSelect;
+
+const toTile = (r: TileRow, items: readonly Pick<TileItemRow, "itemId" | "itemsPerDrop">[]): Tile => ({
   id: r.id,
   boardId: r.boardId,
   row: r.row,
@@ -21,7 +23,8 @@ const toTile = (r: TileRow, itemIds: number[]): Tile => ({
   rule: toRule(r.rule),
   description: r.description,
   iconItemId: r.iconItemId,
-  itemIds,
+  itemIds: items.map((i) => i.itemId),
+  itemsPerDrop: Object.fromEntries(items.filter((i) => i.itemsPerDrop > 1).map((i) => [i.itemId, i.itemsPerDrop])),
 });
 
 export class DrizzleTileRepository implements TileRepository {
@@ -35,14 +38,14 @@ export class DrizzleTileRepository implements TileRepository {
       .select()
       .from(bingoTileItems)
       .where(inArray(bingoTileItems.tileId, rows.map((r) => r.id)));
-    const itemsByTile = new Map<string, number[]>();
-    for (const l of links) itemsByTile.set(l.tileId, [...(itemsByTile.get(l.tileId) ?? []), l.itemId]);
+    const itemsByTile = new Map<string, TileItemRow[]>();
+    for (const l of links) itemsByTile.set(l.tileId, [...(itemsByTile.get(l.tileId) ?? []), l]);
     return rows.map((r) => toTile(r, itemsByTile.get(r.id) ?? []));
   }
 
   async save(boardId: string, tile: TileInput): Promise<Tile> {
     const db = this.db();
-    const { itemIds, ...fields } = tile;
+    const { itemIds, itemsPerDrop, ...fields } = tile;
     const [row] = await db
       .insert(bingoTiles)
       .values({ boardId, ...fields })
@@ -60,12 +63,10 @@ export class DrizzleTileRepository implements TileRepository {
       .returning();
     if (!row) throw new Error(`Could not save the tile at row ${tile.row}, column ${tile.col}`);
 
-    const unique = [...new Set(itemIds)];
+    const items = [...new Set(itemIds)].map((itemId) => ({ tileId: row.id, itemId, itemsPerDrop: itemsPerDrop[itemId] ?? 1 }));
     await db.delete(bingoTileItems).where(eq(bingoTileItems.tileId, row.id));
-    if (unique.length > 0) {
-      await db.insert(bingoTileItems).values(unique.map((itemId) => ({ tileId: row.id, itemId })));
-    }
-    return toTile(row, unique);
+    if (items.length > 0) await db.insert(bingoTileItems).values(items);
+    return toTile(row, items);
   }
 
   async clear(boardId: string, row: number, col: number): Promise<void> {
